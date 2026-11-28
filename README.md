@@ -153,6 +153,39 @@ Additionally, `wmbus_meter.send_telegram_with_mqtt` action can be used to send J
 
 `meter->as_json()` returns the media and the meter's fields: `{"media":"water","total_m3":123.456,"status":"OK"}`.
 
+### Counter check
+
+Some meters now and then send a telegram that passes the CRC and decrypts fine, but carries garbage in a counter, e.g. `1808600901 kWh` instead of `901 kWh`. Once such a value reaches Home Assistant, it breaks the energy dashboard and long-term statistics. `counter_check` drops these telegrams on the device:
+
+```yaml
+wmbus_meter:
+  - id: electricity_meter
+    meter_id: 0x12345678
+    type: amiplus
+    key: "00000000000000000000000000000000"
+    counter_check:
+      fields:
+        - total_energy_consumption_tariff_1_kwh
+        - total_energy_consumption_tariff_2_kwh
+        - total_energy_consumption_tariff_3_kwh
+      max_increase_per_hour: 30  # kWh per hour, i.e. 30 kW
+      tolerance: 0.001  # the meter's resolution
+      rebase_after: 20
+```
+
+A telegram is rejected as a whole when any of the listed fields:
+
+- goes down by more than `tolerance`,
+- grows by more than `max_increase_per_hour` × the time since the last accepted telegram + `tolerance`.
+
+A rejected telegram does not update the sensors and does not fire `on_telegram`; `meter->as_json()` and the lambdas keep returning the last accepted telegram. Rejections are logged as warnings.
+
+- **fields** (**Required**): numeric fields of the driver that only grow (energy, volume, heat).
+- **max_increase_per_hour** (*Optional*, float): the largest plausible growth per hour, in the fields' unit. Pick a value safely above the real peak, e.g. the connection's power for an electricity meter. Without it, only decreases are rejected.
+- **tolerance** (*Optional*, float, default `0`): slack in the fields' unit for rounding and jitter.
+- **startup_confirmations** (*Optional*, int, default `2`): after boot, nothing is published until this many telegrams in a row agree with each other, so a garbage first telegram cannot become the reference.
+- **rebase_after** (*Optional*, int): after a legitimate jump (meter replaced, counter reset), accept the new values once this many telegrams in a row agree with each other. By default a jump is never accepted without a restart.
+
 On the `wmbus_meter` platform, you can use the following sensors to provide data to Home Assistant/MQTT:
 
 - **sensor**: as abstraction for numerical values from the meter, such as consumption, volume, etc.

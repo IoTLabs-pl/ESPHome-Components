@@ -66,6 +66,11 @@ wmbus_meter:
     meter_id: "01234567"
     type: apator162
     key: "00000000000000000000000000000000"
+    counter_check:
+      fields: total_m3
+      max_increase_per_hour: 5
+      tolerance: 0.001
+      rebase_after: 10
     on_telegram:
       - wmbus_meter.send_telegram_with_mqtt:
           topic: test_topic
