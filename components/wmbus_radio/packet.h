@@ -50,12 +50,11 @@ struct Packet {
  public:
   static constexpr size_t HEAD_SIZE = 3;
 
-  Packet();
+  // Returns 0 when fewer than HEAD_SIZE bytes are available, -1 for an invalid header,
+  // or the total expected wire packet size in bytes.
+  static int32_t expected_wire_size(std::span<const uint8_t> head);
 
-  std::span<uint8_t> head();
-  // Empty when the head does not start a valid packet
-  std::span<uint8_t> rest();
-  void set_rssi(int8_t rssi);
+  Packet(std::span<const uint8_t> raw, int8_t rssi);
 
   std::optional<Frame> convert_to_frame();
   const std::vector<uint8_t> &get_raw_data() const;
