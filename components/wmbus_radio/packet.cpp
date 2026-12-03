@@ -212,40 +212,48 @@ const LinkModeHandler *LinkModeHandler::create(std::span<const uint8_t> initial_
   return &t1_handler;
 }
 
-Packet::Packet() : data_(HEAD_SIZE) {}
+int32_t Packet::expected_wire_size(std::span<const uint8_t> head) {
+  if (head.size() < HEAD_SIZE)
+    return 0;
 
-std::span<uint8_t> Packet::head() { return std::span(this->data_).first(HEAD_SIZE); }
+  const auto header = head.first(HEAD_SIZE);
+  const LinkModeHandler *mode_handler = LinkModeHandler::create(header);
+  if (!mode_handler)
+    return -1;
 
-std::span<uint8_t> Packet::rest() {
-  const auto head = this->head();
+  const BlockType block_type = mode_handler->detect_block_type(header);
+  if (block_type == BlockType::UNKNOWN)
+    return -1;
 
+  const FrameFormat *format = FrameFormat::create(block_type);
+  if (!format)
+    return -1;
+
+  const uint8_t l_field = mode_handler->extract_l_field(header);
+  if (l_field == 0)
+    return -1;
+
+  const size_t frame_bytes = format->frame_size(l_field);
+  const size_t total_wire_bytes = mode_handler->wire_size(frame_bytes);
+  if (total_wire_bytes < HEAD_SIZE)
+    return -1;
+
+  return static_cast<int32_t>(total_wire_bytes);
+}
+
+Packet::Packet(std::span<const uint8_t> raw, int8_t rssi) : data_(raw.begin(), raw.end()), rssi_(rssi) {
+  if (this->data_.size() < HEAD_SIZE)
+    return;
+
+  const auto head = std::span<const uint8_t>(this->data_).first(HEAD_SIZE);
   this->mode_handler_ = LinkModeHandler::create(head);
   if (!this->mode_handler_)
-    return {};
+    return;
 
   this->link_mode_ = this->mode_handler_->mode();
   this->block_type_ = this->mode_handler_->detect_block_type(head);
-  if (this->block_type_ == BlockType::UNKNOWN)
-    return {};
-
   this->format_ = FrameFormat::create(this->block_type_);
-  if (!this->format_)
-    return {};
-
-  const uint8_t l_field = this->mode_handler_->extract_l_field(head);
-  if (l_field == 0)
-    return {};
-
-  const size_t frame_bytes = this->format_->frame_size(l_field);
-  const size_t total_wire_bytes = this->mode_handler_->wire_size(frame_bytes);
-  if (total_wire_bytes < HEAD_SIZE)
-    return {};
-
-  this->data_.resize(total_wire_bytes);
-  return std::span(this->data_).subspan(HEAD_SIZE);
 }
-
-void Packet::set_rssi(int8_t rssi) { this->rssi_ = rssi; }
 
 std::optional<Frame> Packet::convert_to_frame() {
   ESP_LOGD(TAG, "Try to make frame from packet %s%s of size %zu", toString(this->link_mode_),
