@@ -14,6 +14,7 @@ jobs:
       matrix:
         config:
           - wmbus/sx1276
+          - wmbus/cc1101
           - wmbus/sx1262
           - panasonic_aquarea/test
         variant:
