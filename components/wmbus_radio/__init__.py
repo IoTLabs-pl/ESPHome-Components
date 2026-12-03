@@ -3,7 +3,7 @@ from esphome.components import spi
 from esphome.core import CORE
 from esphome.loader import get_component
 
-from . import radio_sx1262, radio_sx1276
+from . import radio_cc1101, radio_sx1262, radio_sx1276
 from .radio import DOMAIN, RadioComponent, register_radio
 from .radio import SCHEMA as RADIO_SCHEMA
 
@@ -17,6 +17,7 @@ CONF_RADIO_TYPE = "radio_type"
 
 RADIOS = {
     "SX1276": radio_sx1276,
+    "CC1101": radio_cc1101,
     "SX1262": radio_sx1262,
 }
 
