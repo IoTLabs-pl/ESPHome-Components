@@ -1,4 +1,4 @@
-FROM emscripten/emsdk:7.0.1
+FROM emscripten/emsdk:7.0.3
 
 ARG ESPHOME_VERSION
 RUN python3 -m venv --without-pip /opt/esphome \
