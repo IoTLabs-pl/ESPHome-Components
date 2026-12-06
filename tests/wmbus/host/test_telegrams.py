@@ -176,7 +176,7 @@ def collect_cases() -> list[Case]:
     cases = []
     seen: dict[str, int] = {}
     for path in sorted(DRIVERS_DIR.glob("*.xmq")):
-        definition = parse_xmq(path.read_text())["driver"]
+        definition = parse_xmq(path)["driver"]
         for test in as_list((definition.get("tests") or {}).get("test")):
             args = test.get("args", "").split()
             if len(args) != 4 or "telegram" not in test or "json" not in test:
@@ -287,12 +287,10 @@ def expected_fields(expected: dict) -> dict:
 @cache
 def hidden_fields(driver: str) -> set[str]:
     """The names upstream leaves out of its JSON: those whose every definition is HIDE."""
-    from wmbus_common.drivers.loader.xmq import parse_xmq
-    from wmbus_common.drivers.loader.xmq_loader import SCHEMA, concrete_fields
+    from wmbus_common.drivers.loader.driver import Driver
 
-    path = DRIVERS_DIR / f"{driver}.xmq"
     hidden: dict[str, bool] = {}
-    for f in concrete_fields(SCHEMA(parse_xmq(path.read_text()))["driver"]):
+    for f in Driver.from_source(DRIVERS_DIR / f"{driver}.xmq").concrete_fields:
         hidden[f.json_name] = hidden.get(f.json_name, True) and "HIDE" in f.definition.attributes
     return {name for name, is_hidden in hidden.items() if is_hidden}
 
