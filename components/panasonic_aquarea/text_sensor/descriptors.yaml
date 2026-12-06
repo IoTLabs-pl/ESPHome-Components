@@ -225,6 +225,18 @@
       "IDU:WH-ADC0309J3E5C, ODU:WH-UD09JE5-1"
     !!python/tuple [0xE2, 0xD5, 0x0D, 0x13, 0x95, 0x43, 0xD6, 0x0D, 0x71, 0x95]:
       "IDU:WH-SXC09K3E8, ODU:WH-UXZ09KE8"
+    !!python/tuple [0xE2, 0xD5, 0x0B, 0x15, 0x95, 0x43, 0xD6, 0x0D, 0x72, 0x95]:
+      "IDU:WH-SXC12K9E8, ODU:WH-UXZ12KE8"
+    !!python/tuple [0xE2, 0xD5, 0x0C, 0x00, 0x09, 0x43, 0xD6, 0x0D, 0x07, 0x09]:
+      "IDU:WH-SDC09K3E8, ODU:WH-UDZ09KE8"
+    !!python/tuple [0x12, 0xD7, 0x0D, 0x98, 0x14, 0x39, 0x94, 0x0F, 0x83, 0x10]:
+      "IDU:WH-SDC0316M9E8, ODU:WH-WXG09ME8"
+    !!python/tuple [0xE2, 0xD5, 0x0C, 0x67, 0x00, 0x83, 0x92, 0x0D, 0x29, 0x98]:
+      "IDU:WH-ADC0509L3E5AN, ODU:WH-WDG09LE5"
+    !!python/tuple [0x12, 0xD7, 0x0C, 0x98, 0x14, 0x35, 0x94, 0x0D, 0x84, 0x10]:
+      "IDU:WH-SDC0316M9E8, ODU:WH-WXG12ME8"
+    !!python/tuple [0xE2, 0xD5, 0x0D, 0x99, 0x94, 0x02, 0xD6, 0x0F, 0x68, 0x95]:
+      "IDU:WH-ADC0309K3E5, ODU:WH-UDZ09KE5"
 
 101:
   name: "Solar Mode"
@@ -333,3 +345,41 @@
   labels:
     - "Heat"
     - "Cool"
+
+180:
+  name: "Bivalent Operating Mode"
+  byte: 27
+  bit: 3
+  bit_width: 2
+  labels:
+    - "Auto"
+    - "SG Ready"
+    - "Intelligent"
+
+182:
+  name: "Extra Pump Use"
+  byte: 31
+  bit: 7
+  bit_width: 2
+  labels:
+    - "Not Used"
+    - "Heating"
+    - "DHW"
+
+183:
+  name: "Extra Pump Mode"
+  byte: 31
+  bit: 5
+  bit_width: 2
+  labels:
+    - "Comfort"
+    - "Efficiency"
+
+198:
+  name: "Heat Pump Type"
+  byte: 192
+  bit: 1
+  bit_width: 8
+  labels:
+    - "Standard"
+    - "T-CAP"

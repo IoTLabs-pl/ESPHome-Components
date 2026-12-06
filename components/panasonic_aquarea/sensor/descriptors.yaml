@@ -377,6 +377,156 @@
   byte: 152
   offset: -128
   device_class: "temperature"
+171:
+  name: "Heating On Outdoor Temperature"
+  byte: 108
+  offset: -128
+  device_class: "temperature"
+172:
+  name: "Heating On Delay"
+  byte: 109
+  offset: -1
+  multiplier: 30
+  unit_of_measurement: "min"
+  device_class: "duration"
+173:
+  name: "DHW Booster Delay"
+  byte: 60
+  offset: -1
+  unit_of_measurement: "min"
+  device_class: "duration"
+174:
+  name: "Efficiency Stage 1 Time"
+  byte: 33
+  bit: 5
+  bit_width: 4
+  offset: -1
+  multiplier: 5
+  unit_of_measurement: "min"
+  device_class: "duration"
+175:
+  name: "Efficiency Stage 2 Time"
+  byte: 33
+  bit: 1
+  bit_width: 4
+  offset: -1
+  multiplier: 5
+  unit_of_measurement: "min"
+  device_class: "duration"
+176:
+  name: "Efficiency Stage 3 Time"
+  byte: 34
+  bit: 5
+  bit_width: 4
+  offset: -1
+  multiplier: 5
+  unit_of_measurement: "min"
+  device_class: "duration"
+177:
+  name: "Sensor Offset Remote Th1"
+  byte: 35
+  bit: 1
+  bit_width: 4
+  offset: -8
+  multiplier: 0.5
+  device_class: "temperature"
+178:
+  name: "Sensor Offset Outdoor"
+  byte: 35
+  bit: 5
+  bit_width: 4
+  offset: -8
+  multiplier: 0.5
+  device_class: "temperature"
+184:
+  name: "SG Ready 1 DHW Power"
+  byte: 51
+  offset: -1
+  multiplier: 0.1
+  unit_of_measurement: "kW"
+  device_class: "power"
+185:
+  name: "SG Ready 1 Heat Power"
+  byte: 52
+  offset: -1
+  multiplier: 0.1
+  unit_of_measurement: "kW"
+  device_class: "power"
+186:
+  name: "SG Ready 1 Cool Power"
+  byte: 53
+  offset: -1
+  multiplier: 0.1
+  unit_of_measurement: "kW"
+  device_class: "power"
+187:
+  name: "SG Ready 2 DHW Power"
+  byte: 54
+  offset: -1
+  multiplier: 0.1
+  unit_of_measurement: "kW"
+  device_class: "power"
+188:
+  name: "SG Ready 2 Heat Power"
+  byte: 55
+  offset: -1
+  multiplier: 0.1
+  unit_of_measurement: "kW"
+  device_class: "power"
+189:
+  name: "SG Ready 2 Cool Power"
+  byte: 56
+  offset: -1
+  multiplier: 0.1
+  unit_of_measurement: "kW"
+  device_class: "power"
+190:
+  name: "SG Ready Stop Power"
+  byte: 57
+  offset: -1
+  multiplier: 0.1
+  unit_of_measurement: "kW"
+  device_class: "power"
+191:
+  name: "SG Ready 1 Cool Capacity"
+  byte: 102
+  offset: -128
+  device_class: "temperature"
+192:
+  name: "SG Ready 2 Cool Capacity"
+  byte: 103
+  offset: -128
+  device_class: "temperature"
+193:
+  name: "Sensor Offset Return"
+  byte: 36
+  bit: 1
+  bit_width: 4
+  offset: -8
+  multiplier: 0.5
+  device_class: "temperature"
+195:
+  name: "Sensor Offset DHW Tank"
+  byte: 36
+  bit: 5
+  bit_width: 4
+  offset: -8
+  multiplier: 0.5
+  device_class: "temperature"
+196:
+  name: "Sensor Offset Flow"
+  byte: 37
+  bit: 5
+  bit_width: 4
+  offset: -8
+  multiplier: 0.5
+  device_class: "temperature"
+197:
+  name: "Heat Pump Capacity"
+  byte: 191
+  offset: -1
+  unit_of_measurement: "kW"
+  device_class: "power"
 x0: 
   name: "Heat Power Consumption Extra"
   byte: 14

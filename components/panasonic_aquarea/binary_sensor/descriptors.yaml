@@ -102,3 +102,19 @@
   name: Cooling Enabled
   byte: 120
   bit: 5
+170:
+  name: Static Pressure
+  byte: 31
+  bit: 3
+179:
+  name: Anti Stick Mode
+  byte: 34
+  bit: 1
+181:
+  name: Bivalent External Pump
+  byte: 27
+  bit: 1
+194:
+  name: Defrost Signal
+  byte: 28
+  bit: 1
