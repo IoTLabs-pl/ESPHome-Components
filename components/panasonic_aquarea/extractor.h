@@ -25,24 +25,33 @@ class WritableEntity {
   virtual ~WritableEntity() = default;
 };
 
-// ==== Base for extractors of a bit field within one byte ====
+// ==== Base for bit-field extractors ====
 
 class BitField {
  public:
   BitField(size_t byte, uint8_t bit, uint8_t bit_width) : byte_(byte), bit_(bit), bit_width_(bit_width) {}
 
-  uint8_t read_bits(std::span<const uint8_t> data) const {
-    // Bits are numbered from MSB=1 to LSB=8
-    uint8_t mask = (1 << bit_width_) - 1;
-    uint8_t shift = 8 - (bit_ + bit_width_ - 1);
-    return (data[byte_] >> shift) & mask;
+  uint32_t read_bits(std::span<const uint8_t> data) const {
+    uint32_t raw = 0;
+    for (size_t i = 0; i < (bit_ + bit_width_ + 6) / 8; ++i) {
+      raw |= static_cast<uint32_t>(data[byte_ + i]) << (8 * i);
+    }
+    uint32_t mask = (1ULL << bit_width_) - 1;
+    uint8_t shift = (8 - ((bit_ + bit_width_ - 1) % 8)) % 8;
+    return (raw >> shift) & mask;
   }
 
  protected:
-  void write_bits(std::span<uint8_t> data, uint8_t value) const {
-    uint8_t mask = (1 << bit_width_) - 1;
-    uint8_t shift = 8 - (bit_ + bit_width_ - 1);
-    data[byte_] = (data[byte_] & ~(mask << shift)) | ((value & mask) << shift);
+  void write_bits(std::span<uint8_t> data, uint32_t value) const {
+    uint32_t mask = (1ULL << bit_width_) - 1;
+    uint8_t shift = (8 - ((bit_ + bit_width_ - 1) % 8)) % 8;
+    uint32_t shifted_mask = mask << shift;
+    uint32_t shifted_value = (value & mask) << shift;
+    for (size_t i = 0; i < (bit_ + bit_width_ + 6) / 8; ++i) {
+      uint8_t byte_mask = (shifted_mask >> (8 * i)) & 0xFF;
+      uint8_t byte_value = (shifted_value >> (8 * i)) & 0xFF;
+      data[byte_ + i] = (data[byte_ + i] & ~byte_mask) | byte_value;
+    }
   }
 
   size_t byte_;
@@ -92,16 +101,13 @@ class BinaryExtractor : public ExtractorInterface<bool>, protected BitField {
   static constexpr const char *TAG = "panasonic_aquarea.extractor.binary";
 };
 
-class FloatExtractor : public ExtractorInterface<float> {
+class FloatExtractor : public ExtractorInterface<float>, protected BitField {
  public:
-  FloatExtractor(size_t byte, uint8_t bit_width, float offset, float multiplier)
-      : byte_(byte), bit_width_(bit_width), offset_(offset), multiplier_(multiplier) {}
+  FloatExtractor(size_t byte, uint8_t bit, uint8_t bit_width, float offset, float multiplier)
+      : BitField(byte, bit, bit_width), offset_(offset), multiplier_(multiplier) {}
 
   optional<float> decode(std::span<const uint8_t> data) override {
-    uint32_t raw = 0;
-    for (size_t i = 0; i < bit_width_ / 8; ++i) {
-      raw |= static_cast<uint32_t>(data[byte_ + i]) << (8 * i);
-    }
+    uint32_t raw = read_bits(data);
     if (raw == 0) {
       ESP_LOGD(TAG, "no data for float (byte %zu)", byte_);
       return {};
@@ -110,16 +116,11 @@ class FloatExtractor : public ExtractorInterface<float> {
   }
 
   void encode(std::span<uint8_t> data, const float &value) override {
-    uint32_t raw = static_cast<uint32_t>(value / multiplier_ - offset_);
-    for (size_t i = 0; i < bit_width_ / 8; ++i) {
-      data[byte_ + i] = (raw >> (8 * i)) & 0xFF;
-    }
+    write_bits(data, static_cast<uint32_t>(value / multiplier_ - offset_));
   }
 
  private:
   static constexpr const char *TAG = "panasonic_aquarea.extractor.float";
-  size_t byte_;
-  uint8_t bit_width_;
   float offset_;
   float multiplier_;
 };
