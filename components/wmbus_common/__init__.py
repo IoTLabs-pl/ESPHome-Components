@@ -12,7 +12,7 @@ CODEOWNERS = ["@kubasaw"]
 # to_json renders through ArduinoJson.
 AUTO_LOAD = ["json"]
 
-UPSTREAM_REF = (Path(__file__).parent / ".wmbusmeters_tag").read_text().strip()
+UPSTREAM_REF = (Path(__file__).parent / ".wmbusmeters_tag").read_text(encoding="utf-8").strip()
 
 CONF_ALL = "all"
 CONF_CRYPTO = "crypto"

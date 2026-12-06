@@ -174,7 +174,8 @@ def as_list(value) -> list:
 def library_fields() -> dict[str, dict]:
     """By template id and alias, for `library { use = ... }`."""
     fields = {}
-    for template in as_list(parse_xmq(LIBRARY_FILE.read_text(encoding="utf-8"))["library"]["template"]):
+    library = parse_xmq(LIBRARY_FILE)["library"]
+    for template in as_list(library["template"]):
         definition = {"quantity": "Text"} | {k: v for k, v in template.items() if k not in ("id", "aliases")}
         for name in [template["id"], *template.get("aliases", "").split(",")]:
             if name.strip():

@@ -1,6 +1,7 @@
 """The XMQ subset upstream's drivers use; a repeated key becomes a list of dicts."""
 
 import re
+from pathlib import Path
 
 TOKEN = re.compile(
     r"""[ \t\r\n]+|//[^\n]*\n?|/\*.*?\*/"""
@@ -41,8 +42,8 @@ def _add(parent: dict, key: str, value) -> None:
         parent[key] = [parent[key], value]
 
 
-def parse_xmq(content: str) -> dict:
-    tokens = tokenize(content)[::-1]
+def parse_xmq(path: Path) -> dict:
+    tokens = tokenize(path.read_text(encoding="utf-8"))[::-1]
 
     def peek() -> str | None:
         return tokens[-1][0] if tokens else None

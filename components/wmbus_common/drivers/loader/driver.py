@@ -75,7 +75,7 @@ class Driver(FieldSelection):
 
     @cached_property
     def _definition(self) -> dict:
-        return SCHEMA(parse_xmq(self.source_path.read_text()))["driver"]
+        return SCHEMA(parse_xmq(self.source_path))["driver"]
 
     @cached_property
     def concrete_fields(self) -> list[Expanded]:
@@ -171,8 +171,8 @@ class DriverManager:
 
         for name, content in files.items():
             path = target_dir / name
-            if not path.exists() or path.read_text() != content:
-                path.write_text(content)
+            if not path.exists() or path.read_text(encoding="utf-8") != content:
+                path.write_text(content, encoding="utf-8")
 
         # esp-idf globs sources with CONFIGURE_DEPENDS, so stale files would compile.
         for path in target_dir.iterdir():
