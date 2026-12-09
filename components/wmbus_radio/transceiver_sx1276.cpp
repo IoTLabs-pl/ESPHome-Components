@@ -1,5 +1,8 @@
 #include "transceiver_sx1276.h"
 
+#include <array>
+#include <cmath>
+
 #include "esphome/core/log.h"
 
 namespace esphome {
@@ -31,6 +34,23 @@ enum class SX1276::Register : uint8_t {
   BITRATE_FRAC = 0x5D,
 };
 
+static uint8_t bandwidth_register(uint32_t target) {
+  uint8_t best = 0;
+  double best_difference = INFINITY;
+  for (uint8_t exponent = 0; exponent < 8; exponent++) {
+    for (uint8_t mantissa_code = 0; mantissa_code < 3; mantissa_code++) {
+      constexpr std::array mantissas{16, 20, 24};
+      const auto bandwidth = static_cast<double>(F_OSC) / (mantissas[mantissa_code] * (1U << (exponent + 2)));
+      const double difference = std::abs(bandwidth - target);
+      if (difference < best_difference) {
+        best = (mantissa_code << 3) | exponent;
+        best_difference = difference;
+      }
+    }
+  }
+  return best;
+}
+
 void SX1276::setup() {
   this->reset_pin_->setup();
   this->dio1_pin_->setup();
@@ -53,21 +73,19 @@ void SX1276::setup() {
   }
 
   ESP_LOGVV(TAG, "setting radio frequency");
-  constexpr uint32_t frequency = 868950000;
-  constexpr uint32_t frf = ((uint64_t) frequency * (1 << 19)) / F_OSC;
+  const uint32_t frf = ((uint64_t) this->frequency_ * (1 << 19)) / F_OSC;
   this->write_register(Register::FRF_MSB, {byte(frf, 2), byte(frf, 1), byte(frf, 0)});
 
   ESP_LOGVV(TAG, "setting radio bandwidth");
-  this->write_register(Register::RX_BW, {2, 2});
+  const uint8_t bandwidth = bandwidth_register(this->bandwidth_);
+  this->write_register(Register::RX_BW, {bandwidth, bandwidth});
 
   ESP_LOGVV(TAG, "set frequency deviation");
-  constexpr uint16_t freq_dev = 50000;
-  constexpr uint16_t frd = ((uint64_t) freq_dev * (1 << 19)) / F_OSC;
+  const uint16_t frd = ((uint64_t) this->deviation_ * (1 << 19)) / F_OSC;
   this->write_register(Register::FDEV_MSB, {byte(frd, 1), byte(frd, 0)});
 
   ESP_LOGVV(TAG, "set bitrate");
-  constexpr uint32_t bitrate = 100000;
-  constexpr uint32_t br = (F_OSC << 4) / bitrate;  // 1/16 steps
+  const uint32_t br = (F_OSC << 4) / this->bitrate_;  // 1/16 steps
   this->write_register(Register::BITRATE_FRAC, {static_cast<uint8_t>(br & 0x0F)});
   this->write_register(Register::BITRATE_MSB, {byte(br >> 4, 1), byte(br >> 4, 0)});
 

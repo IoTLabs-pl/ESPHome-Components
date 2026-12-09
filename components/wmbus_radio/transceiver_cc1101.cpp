@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
 
 #include "esphome/core/log.h"
 
@@ -23,6 +24,29 @@ enum class GdoOutput : uint8_t {
   SYNC_WORD = 0x06,
   HIGH_IMPEDANCE = 0x2E,
 };
+
+static constexpr uint32_t F_XOSC = 26000000;
+
+struct ModemEncoding {
+  uint8_t exponent;
+  uint8_t mantissa;
+};
+
+template<typename GetValue>
+ModemEncoding nearest_encoding(uint32_t target, uint16_t exponent_count, uint16_t mantissa_count, GetValue get_value) {
+  ModemEncoding best{};
+  double best_difference = INFINITY;
+  for (uint16_t exponent = 0; exponent < exponent_count; exponent++) {
+    for (uint16_t mantissa = 0; mantissa < mantissa_count; mantissa++) {
+      const double difference = std::abs(get_value(exponent, mantissa) - target);
+      if (difference < best_difference) {
+        best = {static_cast<uint8_t>(exponent), static_cast<uint8_t>(mantissa)};
+        best_difference = difference;
+      }
+    }
+  }
+  return best;
+}
 
 void CC1101::setup() {
   this->gdo_pin_->setup();
@@ -57,19 +81,25 @@ void CC1101::setup() {
   this->write_register(Register::PKTCTRL1, {0x00, infinite_packet_length});
 
   ESP_LOGVV(TAG, "set radio frequency");
-  constexpr uint32_t f_xosc = 26000000;
-  constexpr uint32_t frequency = 868950000;
-  constexpr uint32_t freq = (uint64_t{frequency} << 16) / f_xosc;
+  const uint32_t freq = (uint64_t{this->frequency_} << 16) / F_XOSC;
   this->write_register(Register::FREQ2, {byte(freq, 2), byte(freq, 1), byte(freq, 0)});
 
-  ESP_LOGVV(TAG, "set 232 kHz bandwidth, 100 kBaud 2-FSK and 16-bit sync word above carrier sense");
-  constexpr uint32_t bitrate = 100000;
-  constexpr uint8_t drate_e = 11;
-  constexpr uint8_t drate_m = (uint64_t{bitrate} << (28 - drate_e)) / f_xosc - 256;
-  this->write_register(Register::MDMCFG4, {0x70 | drate_e, drate_m, 0x06});
+  ESP_LOGVV(TAG, "set bandwidth, bitrate and 16-bit sync word above carrier sense");
+  const auto bandwidth = nearest_encoding(this->bandwidth_, 4, 4, [](uint8_t exponent, uint8_t mantissa) {
+    return static_cast<double>(F_XOSC) / (8 * (4 + mantissa) * (1U << exponent));
+  });
+  const auto bitrate = nearest_encoding(this->bitrate_, 16, 256, [](uint8_t exponent, uint8_t mantissa) {
+    return static_cast<double>((256 + mantissa) * (1ULL << exponent) * F_XOSC) / (1UL << 28);
+  });
+  this->write_register(Register::MDMCFG4,
+                       {static_cast<uint8_t>((bandwidth.exponent << 6) | (bandwidth.mantissa << 4) | bitrate.exponent),
+                        bitrate.mantissa, 0x06});
 
-  ESP_LOGVV(TAG, "set 50.8 kHz frequency deviation");
-  this->write_register(Register::DEVIATN, {0x50});
+  ESP_LOGVV(TAG, "set frequency deviation");
+  const auto deviation = nearest_encoding(this->deviation_, 8, 8, [](uint8_t exponent, uint8_t mantissa) {
+    return static_cast<double>(F_XOSC) / (1UL << 17) * (8 + mantissa) * (1U << exponent);
+  });
+  this->write_register(Register::DEVIATN, {static_cast<uint8_t>((deviation.exponent << 4) | deviation.mantissa)});
 
   ESP_LOGVV(TAG, "calibrate when entering RX, set frequency offset compensation, bit synchronization and AGC");
   this->write_register(Register::MCSM0, {0x18, 0x2E, 0xBF, 0x43, 0x09, 0xB5});

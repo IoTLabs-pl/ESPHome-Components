@@ -7,3 +7,7 @@ wmbus_radio:
   reset_pin: GPIO4
   dio1_pin: GPIO5
   lna_boost: true
+  frequency: 868.95MHz
+  bandwidth: 125kHz
+  bitrate: 100kbps
+  deviation: 50kHz

@@ -34,6 +34,9 @@ class SX1262 final : public Transceiver {
   void set_rf_switch(bool rf_switch) { this->rf_switch_ = rf_switch; }
   void set_use_dcdc(bool use_dcdc) { this->use_dcdc_ = use_dcdc; }
   void set_rx_boost(bool rx_boost) { this->rx_boost_ = rx_boost; }
+  void set_frequency(uint32_t frequency) { this->frequency_ = frequency; }
+  void set_bitrate(uint32_t bitrate) { this->bitrate_ = bitrate; }
+  void set_deviation(uint32_t deviation) { this->deviation_ = deviation; }
 
  private:
   enum class Register : uint16_t;
@@ -50,6 +53,9 @@ class SX1262 final : public Transceiver {
   bool rf_switch_;
   bool use_dcdc_;
   bool rx_boost_;
+  uint32_t frequency_;
+  uint32_t bitrate_;
+  uint32_t deviation_;
   uint8_t rx_read_offset_{0};
   InterruptContext sync_word_interrupt_;
   InterruptContext busy_ready_interrupt_;

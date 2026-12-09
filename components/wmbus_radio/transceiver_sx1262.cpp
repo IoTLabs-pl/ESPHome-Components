@@ -115,15 +115,12 @@ bool SX1262::configure_chip() {
   this->command(Opcode::SET_PACKET_TYPE, {0x00});
 
   ESP_LOGVV(TAG, "set radio frequency");
-  constexpr uint32_t frequency = 868950000;
-  constexpr uint32_t frf = (uint64_t{frequency} << 25) / F_XTAL;
+  const uint32_t frf = (uint64_t{this->frequency_} << 25) / F_XTAL;
   this->command(Opcode::SET_RF_FREQUENCY, {byte(frf, 3), byte(frf, 2), byte(frf, 1), byte(frf, 0)});
 
   ESP_LOGVV(TAG, "set bitrate, gaussian BT 0.5 shaping, 234.3 kHz bandwidth and frequency deviation");
-  constexpr uint32_t bitrate = 100000;
-  constexpr uint32_t br = 32 * F_XTAL / bitrate;
-  constexpr uint32_t freq_dev = 50000;
-  constexpr uint32_t fdev = ((uint64_t{freq_dev} << 25) + F_XTAL / 2) / F_XTAL;
+  const uint32_t br = 32 * F_XTAL / this->bitrate_;
+  const uint32_t fdev = ((uint64_t{this->deviation_} << 25) + F_XTAL / 2) / F_XTAL;
   this->command(Opcode::SET_MODULATION_PARAMS,
                 {byte(br, 2), byte(br, 1), byte(br, 0), 0x09, 0x0A, byte(fdev, 2), byte(fdev, 1), byte(fdev, 0)});
 

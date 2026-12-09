@@ -38,11 +38,19 @@ class CC1101 final : public Transceiver {
     this->gdo_pin_ = gdo_pin;
     this->gdo_config_ = gdo_config;
   }
+  void set_frequency(uint32_t frequency) { this->frequency_ = frequency; }
+  void set_bandwidth(uint32_t bandwidth) { this->bandwidth_ = bandwidth; }
+  void set_bitrate(uint32_t bitrate) { this->bitrate_ = bitrate; }
+  void set_deviation(uint32_t deviation) { this->deviation_ = deviation; }
 
  private:
   enum class Strobe : uint8_t;
   InternalGPIOPin *gdo_pin_;
   Register gdo_config_;
+  uint32_t frequency_;
+  uint32_t bandwidth_;
+  uint32_t bitrate_;
+  uint32_t deviation_;
   InterruptContext sync_word_interrupt_;
 
   void strobe(Strobe command);
