@@ -13,6 +13,27 @@ namespace wmbus_radio {
 ESPHOME_LOG_TAG(TAG, "SX1262");
 static constexpr uint32_t F_XTAL = 32000000;
 
+struct BandwidthEncoding {
+  uint32_t hz;
+  uint8_t code;
+};
+
+static constexpr BandwidthEncoding RX_BANDWIDTHS[] = {
+    {4800, 0x1F},   {5800, 0x17},   {7300, 0x0F},   {9700, 0x1E},   {11700, 0x16},  {14600, 0x0E},  {19500, 0x1D},
+    {23400, 0x15},  {29300, 0x0D},  {39000, 0x1C},  {46900, 0x14},  {58600, 0x0C},  {78200, 0x1B},  {93800, 0x13},
+    {117300, 0x0B}, {156200, 0x1A}, {187200, 0x12}, {234300, 0x0A}, {312000, 0x19}, {373600, 0x11}, {467000, 0x09},
+};
+
+static BandwidthEncoding nearest_bandwidth(uint32_t target) {
+  return std::ranges::min(RX_BANDWIDTHS, {}, [target](BandwidthEncoding entry) {
+    return entry.hz > target ? entry.hz - target : target - entry.hz;
+  });
+}
+
+static uint32_t frequency_word(uint32_t frequency) { return (uint64_t{frequency} << 25) / F_XTAL; }
+static uint32_t bitrate_word(uint32_t bitrate) { return 32 * F_XTAL / bitrate; }
+static uint32_t deviation_word(uint32_t deviation) { return ((uint64_t{deviation} << 25) + F_XTAL / 2) / F_XTAL; }
+
 enum class SX1262::Register : uint16_t {
   VERSION_STRING = 0x0320,
   RX_TX_PAYLOAD_LEN = 0x06BB,
@@ -115,17 +136,15 @@ bool SX1262::configure_chip() {
   this->command(Opcode::SET_PACKET_TYPE, {0x00});
 
   ESP_LOGVV(TAG, "set radio frequency");
-  constexpr uint32_t frequency = 868950000;
-  constexpr uint32_t frf = (uint64_t{frequency} << 25) / F_XTAL;
+  const uint32_t frf = frequency_word(this->frequency_);
   this->command(Opcode::SET_RF_FREQUENCY, {byte(frf, 3), byte(frf, 2), byte(frf, 1), byte(frf, 0)});
 
-  ESP_LOGVV(TAG, "set bitrate, gaussian BT 0.5 shaping, 234.3 kHz bandwidth and frequency deviation");
-  constexpr uint32_t bitrate = 100000;
-  constexpr uint32_t br = 32 * F_XTAL / bitrate;
-  constexpr uint32_t freq_dev = 50000;
-  constexpr uint32_t fdev = ((uint64_t{freq_dev} << 25) + F_XTAL / 2) / F_XTAL;
+  ESP_LOGVV(TAG, "set bitrate, gaussian BT 0.5 shaping, bandwidth and frequency deviation");
+  const uint32_t br = bitrate_word(this->bitrate_);
+  const uint8_t rx_bw = nearest_bandwidth(this->bandwidth_).code;
+  const uint32_t fdev = deviation_word(this->deviation_);
   this->command(Opcode::SET_MODULATION_PARAMS,
-                {byte(br, 2), byte(br, 1), byte(br, 0), 0x09, 0x0A, byte(fdev, 2), byte(fdev, 1), byte(fdev, 0)});
+                {byte(br, 2), byte(br, 1), byte(br, 0), 0x09, rx_bw, byte(fdev, 2), byte(fdev, 1), byte(fdev, 0)});
 
   ESP_LOGVV(TAG, "set 16-bit preamble and sync word, fixed 255-byte length, no CRC, no whitening");
   this->command(Opcode::SET_PACKET_PARAMS, {0x00, 0x10, 0x04, 0x10, 0x00, 0x00, 0xFF, 0x01, 0x00});
@@ -156,6 +175,14 @@ void SX1262::dump_config() {
   ESP_LOGCONFIG(TAG, "DIO2 as RF switch: %s", YESNO(this->rf_switch_));
   ESP_LOGCONFIG(TAG, "Regulator: %s", this->use_dcdc_ ? "DC-DC" : "LDO");
   ESP_LOGCONFIG(TAG, "RX gain: %s", this->rx_boost_ ? "boosted" : "power saving");
+  const uint32_t actual_frequency = (uint64_t{frequency_word(this->frequency_)} * F_XTAL) >> 25;
+  const uint32_t actual_deviation = (uint64_t{deviation_word(this->deviation_)} * F_XTAL) >> 25;
+  ESP_LOGCONFIG(TAG, "Frequency: %.4f MHz (requested %.4f MHz)", actual_frequency / 1e6f, this->frequency_ / 1e6f);
+  ESP_LOGCONFIG(TAG, "Bandwidth: %.1f kHz (requested %.1f kHz)", nearest_bandwidth(this->bandwidth_).hz / 1e3f,
+                this->bandwidth_ / 1e3f);
+  ESP_LOGCONFIG(TAG, "Bitrate: %.1f kbps (requested %.1f kbps)", 32.0f * F_XTAL / bitrate_word(this->bitrate_) / 1e3f,
+                this->bitrate_ / 1e3f);
+  ESP_LOGCONFIG(TAG, "Deviation: %.1f kHz (requested %.1f kHz)", actual_deviation / 1e3f, this->deviation_ / 1e3f);
 }
 
 void SX1262::start_receiver(TaskHandle_t receiver_task) {

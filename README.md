@@ -204,6 +204,10 @@ wmbus_radio:
   reset_pin: GPIO4
   dio1_pin: GPIO5
   lna_boost: true
+  frequency: 868.95MHz
+  bandwidth: 125kHz
+  bitrate: 100kbps
+  deviation: 50kHz
   on_frame:
     - wmbus_radio.send_frame_with_socket:
         id: transmitter
@@ -230,6 +234,10 @@ wmbus_radio:
   rf_switch: true
   tcxo_voltage: 1.8V
   use_dcdc: true
+  frequency: 868.95MHz
+  bandwidth: 234.3kHz
+  bitrate: 100kbps
+  deviation: 50kHz
 ```
 
 SX1262 also needs `busy_pin` wired to its BUSY pin. `tcxo_voltage` is optional and accepts the supported SX1262 voltages: `1.6V`, `1.7V`, `1.8V`, `2.2V`, `2.4V`, `2.7V`, `3.0V`, or `3.3V`. It defaults to `0V`, for modules where DIO3 does not control a TCXO. `rf_switch` defaults to `false`; enable it only when DIO2 drives the RF switch. `use_dcdc` defaults to `true`. `rx_boost` (default `false`) switches the receiver to boosted gain, trading a little more current for better sensitivity.
@@ -247,9 +255,17 @@ wmbus_radio:
   radio_type: CC1101
   cs_pin: GPIO3
   gdo0_pin: GPIO4
+  frequency: 868.95MHz
+  bandwidth: 232.143kHz
+  bitrate: 100kbps
+  deviation: 50.8kHz
 ```
 
 CC1101 needs one of its GDO pins wired: set either `gdo0_pin` or `gdo2_pin`.
+The radio parameters are optional and default to the profile used by each
+transceiver. All radio types accept `frequency`, `bandwidth`, `bitrate` and
+`deviation`. Values that cannot be represented exactly by the chip are rounded
+to the nearest supported setting.
 
 The `on_frame` trigger can be used to send received wM-Bus packets to a remote server using `socket_transmitter` component. It can also be used to process packets in any other way, such as sending them to MQTT broker or HTTP server.
 

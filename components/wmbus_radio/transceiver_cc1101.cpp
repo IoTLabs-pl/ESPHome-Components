@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <array>
+#include <cmath>
+#include <ranges>
 
 #include "esphome/core/log.h"
 
@@ -23,6 +25,44 @@ enum class GdoOutput : uint8_t {
   SYNC_WORD = 0x06,
   HIGH_IMPEDANCE = 0x2E,
 };
+
+static constexpr uint32_t F_XOSC = 26000000;
+
+struct ModemEncoding {
+  uint8_t exponent;
+  uint8_t mantissa;
+  float value;
+};
+
+template<typename GetValue>
+ModemEncoding nearest_encoding(uint32_t target, uint16_t exponent_count, uint16_t mantissa_count, GetValue get_value) {
+  const uint32_t best = std::ranges::min(
+      std::views::iota(0U, uint32_t{exponent_count} * mantissa_count), {},
+      [&](uint32_t i) { return std::abs(get_value(i / mantissa_count, i % mantissa_count) - target); });
+  const auto exponent = static_cast<uint8_t>(best / mantissa_count);
+  const auto mantissa = static_cast<uint8_t>(best % mantissa_count);
+  return {exponent, mantissa, get_value(exponent, mantissa)};
+}
+
+static uint32_t frequency_word(uint32_t frequency) { return (uint64_t{frequency} << 16) / F_XOSC; }
+
+static ModemEncoding bandwidth_encoding(uint32_t bandwidth) {
+  return nearest_encoding(bandwidth, 4, 4, [](uint8_t exponent, uint8_t mantissa) {
+    return static_cast<float>(F_XOSC) / (8 * (4 + mantissa) * (1U << exponent));
+  });
+}
+
+static ModemEncoding bitrate_encoding(uint32_t bitrate) {
+  return nearest_encoding(bitrate, 16, 256, [](uint8_t exponent, uint8_t mantissa) {
+    return static_cast<float>((256 + mantissa) * (1ULL << exponent) * F_XOSC) / (1UL << 28);
+  });
+}
+
+static ModemEncoding deviation_encoding(uint32_t deviation) {
+  return nearest_encoding(deviation, 8, 8, [](uint8_t exponent, uint8_t mantissa) {
+    return static_cast<float>(F_XOSC) / (1UL << 17) * (8 + mantissa) * (1U << exponent);
+  });
+}
 
 void CC1101::setup() {
   this->gdo_pin_->setup();
@@ -57,19 +97,19 @@ void CC1101::setup() {
   this->write_register(Register::PKTCTRL1, {0x00, infinite_packet_length});
 
   ESP_LOGVV(TAG, "set radio frequency");
-  constexpr uint32_t f_xosc = 26000000;
-  constexpr uint32_t frequency = 868950000;
-  constexpr uint32_t freq = (uint64_t{frequency} << 16) / f_xosc;
+  const uint32_t freq = frequency_word(this->frequency_);
   this->write_register(Register::FREQ2, {byte(freq, 2), byte(freq, 1), byte(freq, 0)});
 
-  ESP_LOGVV(TAG, "set 232 kHz bandwidth, 100 kBaud 2-FSK and 16-bit sync word above carrier sense");
-  constexpr uint32_t bitrate = 100000;
-  constexpr uint8_t drate_e = 11;
-  constexpr uint8_t drate_m = (uint64_t{bitrate} << (28 - drate_e)) / f_xosc - 256;
-  this->write_register(Register::MDMCFG4, {0x70 | drate_e, drate_m, 0x06});
+  ESP_LOGVV(TAG, "set bandwidth, bitrate and 16-bit sync word above carrier sense");
+  const auto bandwidth = bandwidth_encoding(this->bandwidth_);
+  const auto bitrate = bitrate_encoding(this->bitrate_);
+  this->write_register(Register::MDMCFG4,
+                       {static_cast<uint8_t>((bandwidth.exponent << 6) | (bandwidth.mantissa << 4) | bitrate.exponent),
+                        bitrate.mantissa, 0x06});
 
-  ESP_LOGVV(TAG, "set 50.8 kHz frequency deviation");
-  this->write_register(Register::DEVIATN, {0x50});
+  ESP_LOGVV(TAG, "set frequency deviation");
+  const auto deviation = deviation_encoding(this->deviation_);
+  this->write_register(Register::DEVIATN, {static_cast<uint8_t>((deviation.exponent << 4) | deviation.mantissa)});
 
   ESP_LOGVV(TAG, "calibrate when entering RX, set frequency offset compensation, bit synchronization and AGC");
   this->write_register(Register::MCSM0, {0x18, 0x2E, 0xBF, 0x43, 0x09, 0xB5});
@@ -86,6 +126,14 @@ void CC1101::setup() {
 void CC1101::dump_config() {
   Transceiver::dump_config();
   LOG_PIN(this->gdo_config_ == Register::IOCFG0 ? "GDO0 Pin: " : "GDO2 Pin: ", this->gdo_pin_);
+  const uint32_t actual_frequency = (uint64_t{frequency_word(this->frequency_)} * F_XOSC) >> 16;
+  ESP_LOGCONFIG(TAG, "Frequency: %.4f MHz (requested %.4f MHz)", actual_frequency / 1e6f, this->frequency_ / 1e6f);
+  ESP_LOGCONFIG(TAG, "Bandwidth: %.1f kHz (requested %.1f kHz)", bandwidth_encoding(this->bandwidth_).value / 1e3f,
+                this->bandwidth_ / 1e3f);
+  ESP_LOGCONFIG(TAG, "Bitrate: %.1f kbps (requested %.1f kbps)", bitrate_encoding(this->bitrate_).value / 1e3f,
+                this->bitrate_ / 1e3f);
+  ESP_LOGCONFIG(TAG, "Deviation: %.1f kHz (requested %.1f kHz)", deviation_encoding(this->deviation_).value / 1e3f,
+                this->deviation_ / 1e3f);
 }
 
 void CC1101::start_receiver(TaskHandle_t receiver_task) {

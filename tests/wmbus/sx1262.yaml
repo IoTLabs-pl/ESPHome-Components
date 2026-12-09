@@ -9,3 +9,7 @@ wmbus_radio:
   dio1_pin: GPIO21
   tcxo_voltage: 1.8V
   rf_switch: true
+  frequency: 868.95MHz
+  bandwidth: 234.3kHz
+  bitrate: 100kbps
+  deviation: 50kHz
