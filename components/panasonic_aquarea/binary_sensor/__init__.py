@@ -36,6 +36,7 @@ class BinarySensorDescriptor(PlatformDescriptor):
         return binary_sensor.binary_sensor_schema(
             class_=BinarySensorClass,
             device_class=self.device_class,
+            entity_category=self.entity_category,
         )
 
     async def create_entity(self, config: dict):

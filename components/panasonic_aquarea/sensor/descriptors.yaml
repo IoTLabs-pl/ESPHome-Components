@@ -50,6 +50,7 @@
   unit_of_measurement: "h"
   device_class: "duration"
   state_class: "total_increasing"
+  entity_category: "diagnostic"
 12:
   name: "Operations Counter"
   byte: 179
@@ -57,6 +58,7 @@
   offset: -1
   state_class: "total_increasing"
   icon: "mdi:counter"
+  entity_category: "diagnostic"
 14:
   name: "Outside Temperature"
   byte: 142
@@ -79,11 +81,13 @@
   byte: 158
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 25:
   name: "DHW Holiday Shift Temperature"
   byte: 44
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 33: 
   name: "Room Thermostat Temperature"
   byte: 156
@@ -138,6 +142,7 @@
   byte: 43
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 46:
   name: "Buffer Temperature"
   byte: 149
@@ -158,36 +163,43 @@
   byte: 154
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 50:
   name: "Discharge Temperature"
   byte: 155
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 51:
   name: "Inside Pipe Temperature"
   byte: 157
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 52:
   name: "Defrost Temperature"
   byte: 159
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 53:
   name: "Eva Outlet Temperature"
   byte: 160
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 54:
   name: "Bypass Outlet Temperature"
   byte: 161
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 55:
   name: "IPM Temperature"
   byte: 162
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 56:
   name: "Temperature Zone 1"
   byte: 139
@@ -206,6 +218,7 @@
   unit_of_measurement: "RPM"
   state_class: "measurement"
   icon: "mdi:fan"
+  entity_category: "diagnostic"
 63:
   name: "Fan2 Motor Speed"
   byte: 174
@@ -214,12 +227,14 @@
   unit_of_measurement: "RPM"
   state_class: "measurement"
   icon: "mdi:fan"
+  entity_category: "diagnostic"
 64:
   name: "High Pressure"
   byte: 163
   multiplier: 0.196133
   offset: -1
   device_class: "pressure"
+  entity_category: "diagnostic"
 65: 
   name: "Pump Speed"
   byte: 171
@@ -228,18 +243,21 @@
   unit_of_measurement: "RPM"
   state_class: "measurement"
   icon: "mdi:pump"
+  entity_category: "diagnostic"
 66:
   name: "Low Pressure"
   byte: 164
   multiplier: 49.03325
   offset: -1
   device_class: "pressure"
+  entity_category: "diagnostic"
 67:
   name: "Compressor Current"
   byte: 165
   multiplier: 0.2
   offset: -1
   device_class: "current"
+  entity_category: "diagnostic"
 90: 
   name: "Room Heater Operations Hours"
   byte: 185
@@ -248,6 +266,7 @@
   unit_of_measurement: "h"
   device_class: "duration"
   state_class: "total_increasing"
+  entity_category: "diagnostic"
 91: 
   name: "DHW Heater Operations Hours"
   byte: 188
@@ -256,32 +275,38 @@
   unit_of_measurement: "h"
   device_class: "duration"
   state_class: "total_increasing"
+  entity_category: "diagnostic"
 93: 
   name: "Pump Duty"
   byte: 172
   offset: -1
   icon: "mdi:pump"
   state_class: "measurement"
+  entity_category: "diagnostic"
 102: 
   name: "Solar On Delta"
   byte: 61
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 103: 
   name: "Solar Off Delta"
   byte: 62
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 104: 
   name: "Solar Frost Protection"
   byte: 63
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 105: 
   name: "Solar High Limit"
   byte: 64
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 115: 
   name: "Water Pressure"
   byte: 125
@@ -293,11 +318,13 @@
   byte: 126
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 117: 
   name: "Economizer Outlet Temperature"
   byte: 127
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 118: 
   name: "Second Room Thermostat Temperature"
   byte: 128
@@ -310,6 +337,7 @@
   offset: -1
   unit_of_measurement: "%"
   state_class: "measurement"
+  entity_category: "diagnostic"
 128: 
   name: "Valve PID Zone 2"
   byte: 178
@@ -317,24 +345,28 @@
   offset: -1
   unit_of_measurement: "%"
   state_class: "measurement"
+  entity_category: "diagnostic"
 136: 
   name: "Bivalent Advanced Start Delay"
   byte: 67
   offset: -1
   unit_of_measurement: "min"
   device_class: "duration"
+  entity_category: "diagnostic"
 137: 
   name: "Bivalent Advanced Stop Delay"
   byte: 69
   offset: -1
   unit_of_measurement: "min"
   device_class: "duration"
+  entity_category: "diagnostic"
 138: 
   name: "Bivalent Advanced DHW Delay"
   byte: 70
   offset: -1
   unit_of_measurement: "min"
   device_class: "duration"
+  entity_category: "diagnostic"
 142:
   name: "Expansion Valve"
   byte: 175
@@ -342,46 +374,55 @@
   unit_of_measurement: "steps"
   state_class: "measurement"
   icon: "mdi:valve"
+  entity_category: "diagnostic"
 152:
   name: "Dry Concrete Target Temperature"
   byte: 46
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 153:
   name: "Pool Delta"
   byte: 58
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 154:
   name: "SG Ready 1 Heat Capacity"
   byte: 71
   offset: -1
   unit_of_measurement: "%"
+  entity_category: "diagnostic"
 155:
   name: "SG Ready 1 DHW Capacity"
   byte: 72
   offset: -1
   unit_of_measurement: "%"
+  entity_category: "diagnostic"
 156:
   name: "SG Ready 2 Heat Capacity"
   byte: 73
   offset: -1
   unit_of_measurement: "%"
+  entity_category: "diagnostic"
 157:
   name: "SG Ready 2 DHW Capacity"
   byte: 74
   offset: -1
   unit_of_measurement: "%"
+  entity_category: "diagnostic"
 169:
   name: "Heat Request Temperature With Buffer"
   byte: 152
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 171:
   name: "Heating On Outdoor Temperature"
   byte: 108
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 172:
   name: "Heating On Delay"
   byte: 109
@@ -389,12 +430,14 @@
   multiplier: 30
   unit_of_measurement: "min"
   device_class: "duration"
+  entity_category: "diagnostic"
 173:
   name: "DHW Booster Delay"
   byte: 60
   offset: -1
   unit_of_measurement: "min"
   device_class: "duration"
+  entity_category: "diagnostic"
 174:
   name: "Efficiency Stage 1 Time"
   byte: 33
@@ -404,6 +447,7 @@
   multiplier: 5
   unit_of_measurement: "min"
   device_class: "duration"
+  entity_category: "diagnostic"
 175:
   name: "Efficiency Stage 2 Time"
   byte: 33
@@ -413,6 +457,7 @@
   multiplier: 5
   unit_of_measurement: "min"
   device_class: "duration"
+  entity_category: "diagnostic"
 176:
   name: "Efficiency Stage 3 Time"
   byte: 34
@@ -422,6 +467,7 @@
   multiplier: 5
   unit_of_measurement: "min"
   device_class: "duration"
+  entity_category: "diagnostic"
 177:
   name: "Sensor Offset Remote Th1"
   byte: 35
@@ -430,6 +476,7 @@
   offset: -8
   multiplier: 0.5
   device_class: "temperature"
+  entity_category: "diagnostic"
 178:
   name: "Sensor Offset Outdoor"
   byte: 35
@@ -438,6 +485,7 @@
   offset: -8
   multiplier: 0.5
   device_class: "temperature"
+  entity_category: "diagnostic"
 184:
   name: "SG Ready 1 DHW Power"
   byte: 51
@@ -445,6 +493,7 @@
   multiplier: 0.1
   unit_of_measurement: "kW"
   device_class: "power"
+  entity_category: "diagnostic"
 185:
   name: "SG Ready 1 Heat Power"
   byte: 52
@@ -452,6 +501,7 @@
   multiplier: 0.1
   unit_of_measurement: "kW"
   device_class: "power"
+  entity_category: "diagnostic"
 186:
   name: "SG Ready 1 Cool Power"
   byte: 53
@@ -459,6 +509,7 @@
   multiplier: 0.1
   unit_of_measurement: "kW"
   device_class: "power"
+  entity_category: "diagnostic"
 187:
   name: "SG Ready 2 DHW Power"
   byte: 54
@@ -466,6 +517,7 @@
   multiplier: 0.1
   unit_of_measurement: "kW"
   device_class: "power"
+  entity_category: "diagnostic"
 188:
   name: "SG Ready 2 Heat Power"
   byte: 55
@@ -473,6 +525,7 @@
   multiplier: 0.1
   unit_of_measurement: "kW"
   device_class: "power"
+  entity_category: "diagnostic"
 189:
   name: "SG Ready 2 Cool Power"
   byte: 56
@@ -480,6 +533,7 @@
   multiplier: 0.1
   unit_of_measurement: "kW"
   device_class: "power"
+  entity_category: "diagnostic"
 190:
   name: "SG Ready Stop Power"
   byte: 57
@@ -487,16 +541,19 @@
   multiplier: 0.1
   unit_of_measurement: "kW"
   device_class: "power"
+  entity_category: "diagnostic"
 191:
   name: "SG Ready 1 Cool Capacity"
   byte: 102
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 192:
   name: "SG Ready 2 Cool Capacity"
   byte: 103
   offset: -128
   device_class: "temperature"
+  entity_category: "diagnostic"
 193:
   name: "Sensor Offset Return"
   byte: 36
@@ -505,6 +562,7 @@
   offset: -8
   multiplier: 0.5
   device_class: "temperature"
+  entity_category: "diagnostic"
 195:
   name: "Sensor Offset DHW Tank"
   byte: 36
@@ -513,6 +571,7 @@
   offset: -8
   multiplier: 0.5
   device_class: "temperature"
+  entity_category: "diagnostic"
 196:
   name: "Sensor Offset Flow"
   byte: 37
@@ -521,12 +580,14 @@
   offset: -8
   multiplier: 0.5
   device_class: "temperature"
+  entity_category: "diagnostic"
 197:
   name: "Heat Pump Capacity"
   byte: 191
   offset: -1
   unit_of_measurement: "kW"
   device_class: "power"
+  entity_category: "diagnostic"
 x0: 
   name: "Heat Power Consumption Extra"
   byte: 14

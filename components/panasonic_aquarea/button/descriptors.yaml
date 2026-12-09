@@ -3,22 +3,27 @@
   byte: 8
   bit: 7
   bit_width: 1
+  entity_category: "config"
 13:
   name: Force Sterilization
   byte: 8
   bit: 6
   bit_width: 1
+  entity_category: "config"
 "14:0":
   name: Stop Pump Max Speed
   byte: 4
   bit: 3
   press_value: false
+  entity_category: "diagnostic"
 "14:1":
   name: Set Pump Max Speed
   byte: 4
   bit: 3
+  entity_category: "diagnostic"
 48:
   name: Reset Error
   byte: 8
   bit: 8
   bit_width: 1
+  entity_category: "diagnostic"

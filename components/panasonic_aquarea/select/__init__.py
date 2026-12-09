@@ -43,6 +43,7 @@ class SelectDescriptor(PlatformDescriptor):
         return select.select_schema(
             SelectClass,
             icon=self.icon,
+            entity_category=self.entity_category,
         )
 
     async def create_entity(self, config: dict):

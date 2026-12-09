@@ -22,6 +22,7 @@
   name: DHW Installed
   byte: 24
   bit: 7
+  entity_category: "diagnostic"
 109:
   name: Anti Freeze Mode
   byte: 20
@@ -31,6 +32,7 @@
   name: Optional PCB
   byte: 20
   bit: 7
+  entity_category: "diagnostic"
 123:
   name: Pump Zone 2
   byte: 116
@@ -43,27 +45,33 @@
   name: Bivalent Advanced Heat
   byte: 26
   bit: 3
+  entity_category: "diagnostic"
 133:
   name: Bivalent Advanced DHW
   byte: 26
   bit: 1
+  entity_category: "diagnostic"
 144:
   name: Dry Concrete
   byte: 5
   bit: 7
   device_class: running
+  entity_category: "diagnostic"
 149:
   name: SG Ready Control
   byte: 27
   bit: 5
+  entity_category: "diagnostic"
 150:
   name: Demand Control
   byte: 27
   bit: 7
+  entity_category: "diagnostic"
 151:
   name: DHW Defrost
   byte: 30
   bit: 7
+  entity_category: "diagnostic"
 160:
   name: Quiet Mode
   byte: 110
@@ -98,23 +106,29 @@
   name: Backup Heater Enabled
   byte: 120
   bit: 3
+  entity_category: "diagnostic"
 168:
   name: Cooling Enabled
   byte: 120
   bit: 5
+  entity_category: "diagnostic"
 170:
   name: Static Pressure
   byte: 31
   bit: 3
+  entity_category: "diagnostic"
 179:
   name: Anti Stick Mode
   byte: 34
   bit: 1
+  entity_category: "diagnostic"
 181:
   name: Bivalent External Pump
   byte: 27
   bit: 1
+  entity_category: "diagnostic"
 194:
   name: Defrost Signal
   byte: 28
   bit: 1
+  entity_category: "diagnostic"

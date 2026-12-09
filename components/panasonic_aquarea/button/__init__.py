@@ -33,7 +33,10 @@ class ButtonDescriptor(PlatformDescriptor):
     ALLOWED_EXTRACTORS: ClassVar = (BinaryExtractorConfig,)
 
     def create_entity_schema(self) -> cv.Schema:
-        return button.button_schema(class_=ButtonClass)
+        return button.button_schema(
+            class_=ButtonClass,
+            entity_category=self.entity_category,
+        )
 
     async def create_entity(self, config: dict):
         var = await button.new_button(config)

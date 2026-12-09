@@ -72,6 +72,7 @@ class SensorDescriptor(PlatformDescriptor):
             device_class=self.device_class,
             state_class=self.effective_state_class,
             icon=self.icon,
+            entity_category=self.entity_category,
         )
 
     async def create_entity(self, config: dict):

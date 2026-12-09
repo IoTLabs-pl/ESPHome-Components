@@ -34,6 +34,7 @@
   bit: 7
   bit_width: 2
   icon: "mdi:fire"
+  entity_category: "diagnostic"
   labels:
     - "Comp. Curve"
     - "Direct"
@@ -43,6 +44,7 @@
   bit: 5
   bit_width: 2
   icon: "mdi:snowflake"
+  entity_category: "diagnostic"
   labels:
     - "Comp. Curve"
     - "Direct"
@@ -52,6 +54,7 @@
   bit: 1
   bit_width: 80
   icon: "mdi:heat-pump"
+  entity_category: "diagnostic"
   labels:
     !!python/tuple [0xE2, 0xCF, 0x0B, 0x13, 0x33, 0x32, 0xD1, 0x0C, 0x16, 0x33]:
       "WH-MDC05H3E5"
@@ -244,6 +247,7 @@
   bit: 3
   bit_width: 2
   icon: "mdi:solar-power-variant"
+  entity_category: "diagnostic"
   labels:
     - "Disabled"
     - "Buffer Tank"
@@ -254,6 +258,7 @@
   bit: 1
   bit_width: 1
   icon: "mdi:water"
+  entity_category: "diagnostic"
   labels:
     0b0: "Water"
     0b1: "Glycol"
@@ -262,6 +267,7 @@
   byte: 22
   bit: 5
   bit_width: 4
+  entity_category: "diagnostic"
   labels:
     - "Water Temperature"
     - "External Thermostat"
@@ -272,6 +278,7 @@
   byte: 22
   bit: 1
   bit_width: 4
+  entity_category: "diagnostic"
   labels:
     - "Water Temperature"
     - "External Thermostat"
@@ -303,6 +310,7 @@
   byte: 9
   bit: 3
   bit_width: 2
+  entity_category: "diagnostic"
   labels:
     - "Standard"
     - "Variable"
@@ -312,6 +320,7 @@
   byte: 21
   bit: 1
   bit_width: 8
+  entity_category: "diagnostic"
   labels:
     0x15: "One Zone (Room)"
     0x19: "One Zone (Pool)"
@@ -323,6 +332,7 @@
   byte: 25
   bit: 5
   bit_width: 2
+  entity_category: "diagnostic"
   labels:
     - "3 kW"
     - "6 kW"
@@ -333,6 +343,7 @@
   byte: 25
   bit: 7
   bit_width: 2
+  entity_category: "diagnostic"
   labels:
     - "Internal"
     - "External"
@@ -351,6 +362,7 @@
   byte: 27
   bit: 3
   bit_width: 2
+  entity_category: "diagnostic"
   labels:
     - "Auto"
     - "SG Ready"
@@ -361,6 +373,7 @@
   byte: 31
   bit: 7
   bit_width: 2
+  entity_category: "diagnostic"
   labels:
     - "Not Used"
     - "Heating"
@@ -371,6 +384,7 @@
   byte: 31
   bit: 5
   bit_width: 2
+  entity_category: "diagnostic"
   labels:
     - "Comfort"
     - "Efficiency"
@@ -380,6 +394,7 @@
   byte: 192
   bit: 1
   bit_width: 8
+  entity_category: "diagnostic"
   labels:
     - "Standard"
     - "T-CAP"
