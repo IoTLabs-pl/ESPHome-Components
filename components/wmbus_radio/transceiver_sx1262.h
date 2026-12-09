@@ -5,20 +5,10 @@
 namespace esphome {
 namespace wmbus_radio {
 
+using SX1262SetupByte = uint8_t;
+
 class SX1262 final : public Transceiver {
  public:
-  enum class TcxoVoltage : uint8_t {
-    V1_6 = 0x00,
-    V1_7 = 0x01,
-    V1_8 = 0x02,
-    V2_2 = 0x03,
-    V2_4 = 0x04,
-    V2_7 = 0x05,
-    V3_0 = 0x06,
-    V3_3 = 0x07,
-    NONE = 0xFF,
-  };
-
   void setup() override;
   void dump_config() override;
   void start_receiver(TaskHandle_t receiver_task) override;
@@ -30,14 +20,15 @@ class SX1262 final : public Transceiver {
   void set_reset_pin(InternalGPIOPin *reset_pin) { this->reset_pin_ = reset_pin; }
   void set_dio1_pin(InternalGPIOPin *dio1_pin) { this->dio1_pin_ = dio1_pin; }
   void set_busy_pin(InternalGPIOPin *busy_pin) { this->busy_pin_ = busy_pin; }
-  void set_tcxo_voltage(TcxoVoltage tcxo_voltage) { this->tcxo_voltage_ = tcxo_voltage; }
+  void set_tcxo_voltage(uint8_t tcxo_voltage) { this->tcxo_voltage_ = tcxo_voltage; }
   void set_rf_switch(bool rf_switch) { this->rf_switch_ = rf_switch; }
   void set_use_dcdc(bool use_dcdc) { this->use_dcdc_ = use_dcdc; }
   void set_rx_boost(bool rx_boost) { this->rx_boost_ = rx_boost; }
-  void set_frequency(uint32_t frequency) { this->frequency_ = frequency; }
-  void set_bandwidth(uint32_t bandwidth) { this->bandwidth_ = bandwidth; }
-  void set_bitrate(uint32_t bitrate) { this->bitrate_ = bitrate; }
-  void set_deviation(uint32_t deviation) { this->deviation_ = deviation; }
+  void set_setup_commands(const uint8_t *commands, size_t size, size_t before_size) {
+    this->before_calibration_ = {commands, before_size};
+    this->after_calibration_ = {commands + before_size, size - before_size};
+  }
+  void write_register(uint16_t address, uint8_t value);
 
  private:
   enum class Register : uint16_t;
@@ -50,23 +41,23 @@ class SX1262 final : public Transceiver {
   InternalGPIOPin *reset_pin_;
   InternalGPIOPin *dio1_pin_;
   InternalGPIOPin *busy_pin_;
-  TcxoVoltage tcxo_voltage_;
+  uint8_t tcxo_voltage_;
   bool rf_switch_;
   bool use_dcdc_;
   bool rx_boost_;
-  uint32_t frequency_;
-  uint32_t bandwidth_;
-  uint32_t bitrate_;
-  uint32_t deviation_;
   uint8_t rx_read_offset_{0};
   InterruptContext sync_word_interrupt_;
   InterruptContext busy_ready_interrupt_;
+  std::span<const uint8_t> before_calibration_;
+  std::span<const uint8_t> after_calibration_;
 
   bool configure_chip();
   bool wait_for_busy();
   bool wait_for(Interrupt interrupt, TickType_t timeout);
+  void execute_setup_commands(std::span<const uint8_t> commands);
 
   void command(Opcode opcode, std::initializer_list<uint8_t> parameters, std::span<uint8_t> response = {});
+  void command(Opcode opcode, std::span<const uint8_t> parameters, std::span<uint8_t> response = {});
   void read_registers(Register address, std::span<uint8_t> data);
   void write_register(Register address, std::initializer_list<uint8_t> data);
 

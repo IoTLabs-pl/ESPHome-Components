@@ -9,3 +9,6 @@ wmbus_radio:
   bandwidth: 232.143kHz
   bitrate: 100kbps
   deviation: 50.8kHz
+  registers:
+    - register: 0x1B
+      value: 0x43

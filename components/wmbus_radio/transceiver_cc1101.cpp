@@ -2,7 +2,6 @@
 
 #include <algorithm>
 #include <array>
-#include <cmath>
 
 #include "esphome/core/log.h"
 
@@ -19,34 +18,6 @@ enum class CC1101::Strobe : uint8_t {
   SIDLE = 0x36,
   SFRX = 0x3A,
 };
-
-enum class GdoOutput : uint8_t {
-  SYNC_WORD = 0x06,
-  HIGH_IMPEDANCE = 0x2E,
-};
-
-static constexpr uint32_t F_XOSC = 26000000;
-
-struct ModemEncoding {
-  uint8_t exponent;
-  uint8_t mantissa;
-};
-
-template<typename GetValue>
-ModemEncoding nearest_encoding(uint32_t target, uint16_t exponent_count, uint16_t mantissa_count, GetValue get_value) {
-  ModemEncoding best{};
-  double best_difference = INFINITY;
-  for (uint16_t exponent = 0; exponent < exponent_count; exponent++) {
-    for (uint16_t mantissa = 0; mantissa < mantissa_count; mantissa++) {
-      const double difference = std::abs(get_value(exponent, mantissa) - target);
-      if (difference < best_difference) {
-        best = {static_cast<uint8_t>(exponent), static_cast<uint8_t>(mantissa)};
-        best_difference = difference;
-      }
-    }
-  }
-  return best;
-}
 
 void CC1101::setup() {
   this->gdo_pin_->setup();
@@ -66,56 +37,16 @@ void CC1101::setup() {
     return;
   }
 
-  ESP_LOGVV(TAG, "tri-state GDO2, GDO1 and GDO0");
-  const auto high_impedance = static_cast<uint8_t>(GdoOutput::HIGH_IMPEDANCE);
-  this->write_register(Register::IOCFG2, {high_impedance, high_impedance, high_impedance});
-
-  ESP_LOGVV(TAG, "route sync word detection to the GDO pin");
-  this->write_register(this->gdo_config_, {static_cast<uint8_t>(GdoOutput::SYNC_WORD)});
-
-  ESP_LOGVV(TAG, "set sync word");
-  this->write_register(Register::SYNC1, {0x54, 0x3D});
-
-  ESP_LOGVV(TAG, "disable status bytes, whitening and crc check, set infinite packet length");
-  constexpr uint8_t infinite_packet_length = 0b10;
-  this->write_register(Register::PKTCTRL1, {0x00, infinite_packet_length});
-
-  ESP_LOGVV(TAG, "set radio frequency");
-  const uint32_t freq = (uint64_t{this->frequency_} << 16) / F_XOSC;
-  this->write_register(Register::FREQ2, {byte(freq, 2), byte(freq, 1), byte(freq, 0)});
-
-  ESP_LOGVV(TAG, "set bandwidth, bitrate and 16-bit sync word above carrier sense");
-  const auto bandwidth = nearest_encoding(this->bandwidth_, 4, 4, [](uint8_t exponent, uint8_t mantissa) {
-    return static_cast<double>(F_XOSC) / (8 * (4 + mantissa) * (1U << exponent));
-  });
-  const auto bitrate = nearest_encoding(this->bitrate_, 16, 256, [](uint8_t exponent, uint8_t mantissa) {
-    return static_cast<double>((256 + mantissa) * (1ULL << exponent) * F_XOSC) / (1UL << 28);
-  });
-  this->write_register(Register::MDMCFG4,
-                       {static_cast<uint8_t>((bandwidth.exponent << 6) | (bandwidth.mantissa << 4) | bitrate.exponent),
-                        bitrate.mantissa, 0x06});
-
-  ESP_LOGVV(TAG, "set frequency deviation");
-  const auto deviation = nearest_encoding(this->deviation_, 8, 8, [](uint8_t exponent, uint8_t mantissa) {
-    return static_cast<double>(F_XOSC) / (1UL << 17) * (8 + mantissa) * (1U << exponent);
-  });
-  this->write_register(Register::DEVIATN, {static_cast<uint8_t>((deviation.exponent << 4) | deviation.mantissa)});
-
-  ESP_LOGVV(TAG, "calibrate when entering RX, set frequency offset compensation, bit synchronization and AGC");
-  this->write_register(Register::MCSM0, {0x18, 0x2E, 0xBF, 0x43, 0x09, 0xB5});
-
-  ESP_LOGVV(TAG, "set SmartRF Studio intermediate frequency, front end, synthesizer calibration and test values");
-  this->write_register(Register::FSCTRL1, {0x08});
-  this->write_register(Register::FREND1, {0xB6});
-  this->write_register(Register::FSCAL3, {0xEA, 0x2A, 0x00, 0x1F});
-  this->write_register(Register::TEST2, {0x81, 0x35, 0x09});
+  ESP_LOGVV(TAG, "writing %u configuration registers", static_cast<unsigned>(this->registers_.size()));
+  for (const auto &entry : this->registers_)
+    this->write_register(entry.address, entry.value);
 
   ESP_LOGI(TAG, "CC1101 setup done");
 }
 
 void CC1101::dump_config() {
   Transceiver::dump_config();
-  LOG_PIN(this->gdo_config_ == Register::IOCFG0 ? "GDO0 Pin: " : "GDO2 Pin: ", this->gdo_pin_);
+  LOG_PIN(this->gdo0_ ? "GDO0 Pin: " : "GDO2 Pin: ", this->gdo_pin_);
 }
 
 void CC1101::start_receiver(TaskHandle_t receiver_task) {
@@ -182,12 +113,10 @@ uint8_t CC1101::read_stable_register(Register address) {
   return value;
 }
 
-// Bursts go byte by byte: without gaps between bytes the CC1101 SPI tops out at 6.5 MHz.
-void CC1101::write_register(Register address, std::initializer_list<uint8_t> data) {
+void CC1101::write_register(uint8_t address, uint8_t value) {
   this->enable();
-  this->write_byte(static_cast<uint8_t>(address) | BURST);
-  for (const uint8_t value : data)
-    this->write_byte(value);
+  this->write_byte(address);
+  this->write_byte(value);
   this->disable();
 }
 

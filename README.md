@@ -267,6 +267,20 @@ transceiver. All radio types accept `frequency`, `bandwidth`, `bitrate` and
 `deviation`. Values that cannot be represented exactly by the chip are rounded
 to the nearest supported setting.
 
+Every radio type also accepts a `registers` list written after its generated
+configuration. This is intended for advanced overrides and chip-specific
+experiments:
+
+```yaml
+wmbus_radio:
+  radio_type: SX1262
+  registers:
+    - register: 0x08AC
+      value: 0x94
+```
+
+Register addresses must be within the writable range of the selected chip.
+
 The `on_frame` trigger can be used to send received wM-Bus packets to a remote server using `socket_transmitter` component. It can also be used to process packets in any other way, such as sending them to MQTT broker or HTTP server.
 
 ## Acknowledgements

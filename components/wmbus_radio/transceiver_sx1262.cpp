@@ -11,40 +11,16 @@ namespace esphome {
 namespace wmbus_radio {
 
 ESPHOME_LOG_TAG(TAG, "SX1262");
-static constexpr uint32_t F_XTAL = 32000000;
-
-struct BandwidthEncoding {
-  uint32_t hz;
-  uint8_t code;
-};
-
-static constexpr std::array<BandwidthEncoding, 21> RX_BANDWIDTHS{{
-    {4800, 0x1F},   {5800, 0x17},   {7300, 0x0F},   {9700, 0x1E},   {11700, 0x16},  {14600, 0x0E},  {19500, 0x1D},
-    {23400, 0x15},  {29300, 0x0D},  {39000, 0x1C},  {46900, 0x14},  {58600, 0x0C},  {78200, 0x1B},  {93800, 0x13},
-    {117300, 0x0B}, {156200, 0x1A}, {187200, 0x12}, {234300, 0x0A}, {312000, 0x19}, {373600, 0x11}, {467000, 0x09},
-}};
-
-static uint8_t nearest_bandwidth(uint32_t target) {
-  auto distance = [target](BandwidthEncoding entry) {
-    return entry.hz > target ? entry.hz - target : target - entry.hz;
-  };
-  return std::min_element(RX_BANDWIDTHS.begin(), RX_BANDWIDTHS.end(),
-                          [&](BandwidthEncoding a, BandwidthEncoding b) { return distance(a) < distance(b); })
-      ->code;
-}
 
 enum class SX1262::Register : uint16_t {
   VERSION_STRING = 0x0320,
   RX_TX_PAYLOAD_LEN = 0x06BB,
-  SYNC_WORD_0 = 0x06C0,
   RX_ADDR_POINTER = 0x0803,
-  RX_GAIN = 0x08AC,
 };
 
 enum class SX1262::Opcode : uint8_t {
   CLEAR_IRQ_STATUS = 0x02,
   CLEAR_DEVICE_ERRORS = 0x07,
-  SET_DIO_IRQ_PARAMS = 0x08,
   WRITE_REGISTER = 0x0D,
   GET_PACKET_STATUS = 0x14,
   GET_DEVICE_ERRORS = 0x17,
@@ -52,16 +28,7 @@ enum class SX1262::Opcode : uint8_t {
   READ_BUFFER = 0x1E,
   SET_STANDBY = 0x80,
   SET_RX = 0x82,
-  SET_RF_FREQUENCY = 0x86,
-  CALIBRATE = 0x89,
-  SET_PACKET_TYPE = 0x8A,
-  SET_MODULATION_PARAMS = 0x8B,
-  SET_PACKET_PARAMS = 0x8C,
   SET_BUFFER_BASE_ADDRESS = 0x8F,
-  SET_REGULATOR_MODE = 0x96,
-  SET_DIO3_AS_TCXO_CTRL = 0x97,
-  CALIBRATE_IMAGE = 0x98,
-  SET_DIO2_AS_RF_SWITCH_CTRL = 0x9D,
 };
 
 void SX1262::setup() {
@@ -98,20 +65,7 @@ bool SX1262::configure_chip() {
     return false;
   }
 
-  ESP_LOGVV(TAG, "standby on RC oscillator");
-  this->command(Opcode::SET_STANDBY, {0x00});
-
-  if (this->tcxo_voltage_ != TcxoVoltage::NONE) {
-    ESP_LOGVV(TAG, "power TCXO from DIO3");
-    constexpr uint32_t startup_delay_us = 5000;
-    constexpr uint32_t startup_delay = startup_delay_us * 1000 / 15625;  // 15.625 us steps
-    this->command(Opcode::SET_DIO3_AS_TCXO_CTRL, {static_cast<uint8_t>(this->tcxo_voltage_), byte(startup_delay, 2),
-                                                  byte(startup_delay, 1), byte(startup_delay, 0)});
-  }
-
-  ESP_LOGVV(TAG, "calibrate blocks and image for 863-870 MHz");
-  this->command(Opcode::CALIBRATE, {0x7F});
-  this->command(Opcode::CALIBRATE_IMAGE, {0xD7, 0xDB});
+  this->execute_setup_commands(this->before_calibration_);
 
   std::array<uint8_t, 2> errors;
   this->command(Opcode::GET_DEVICE_ERRORS, {}, errors);
@@ -122,42 +76,7 @@ bool SX1262::configure_chip() {
     return false;
   }
   this->command(Opcode::CLEAR_DEVICE_ERRORS, {0x00, 0x00});
-
-  if (this->rf_switch_) {
-    ESP_LOGVV(TAG, "drive RF switch from DIO2");
-    this->command(Opcode::SET_DIO2_AS_RF_SWITCH_CTRL, {0x01});
-  }
-
-  ESP_LOGVV(TAG, "set %s regulator", this->use_dcdc_ ? "DC-DC" : "LDO");
-  this->command(Opcode::SET_REGULATOR_MODE, {this->use_dcdc_});
-
-  ESP_LOGVV(TAG, "set GFSK packet type");
-  this->command(Opcode::SET_PACKET_TYPE, {0x00});
-
-  ESP_LOGVV(TAG, "set radio frequency");
-  const uint32_t frf = (uint64_t{this->frequency_} << 25) / F_XTAL;
-  this->command(Opcode::SET_RF_FREQUENCY, {byte(frf, 3), byte(frf, 2), byte(frf, 1), byte(frf, 0)});
-
-  ESP_LOGVV(TAG, "set bitrate, gaussian BT 0.5 shaping, bandwidth and frequency deviation");
-  const uint32_t br = 32 * F_XTAL / this->bitrate_;
-  const uint8_t rx_bw = nearest_bandwidth(this->bandwidth_);
-  const uint32_t fdev = ((uint64_t{this->deviation_} << 25) + F_XTAL / 2) / F_XTAL;
-  this->command(Opcode::SET_MODULATION_PARAMS,
-                {byte(br, 2), byte(br, 1), byte(br, 0), 0x09, rx_bw, byte(fdev, 2), byte(fdev, 1), byte(fdev, 0)});
-
-  ESP_LOGVV(TAG, "set 16-bit preamble and sync word, fixed 255-byte length, no CRC, no whitening");
-  this->command(Opcode::SET_PACKET_PARAMS, {0x00, 0x10, 0x04, 0x10, 0x00, 0x00, 0xFF, 0x01, 0x00});
-  this->command(Opcode::SET_BUFFER_BASE_ADDRESS, {0x00, 0x00});
-
-  ESP_LOGVV(TAG, "set sync word");
-  this->write_register(Register::SYNC_WORD_0, {0x54, 0x3D});
-
-  ESP_LOGVV(TAG, "set %s RX gain", this->rx_boost_ ? "boosted" : "power saving");
-  const uint8_t rx_gain = this->rx_boost_ ? 0x96 : 0x94;
-  this->write_register(Register::RX_GAIN, {rx_gain});
-
-  ESP_LOGVV(TAG, "route SyncWordValid IRQ to DIO1");
-  this->command(Opcode::SET_DIO_IRQ_PARAMS, {0x00, 0x08, 0x00, 0x08, 0x00, 0x00, 0x00, 0x00});
+  this->execute_setup_commands(this->after_calibration_);
 
   ESP_LOGI(TAG, "SX1262 setup done");
   return true;
@@ -168,9 +87,8 @@ void SX1262::dump_config() {
   LOG_PIN("Reset Pin: ", this->reset_pin_);
   LOG_PIN("DIO1 Pin: ", this->dio1_pin_);
   LOG_PIN("Busy Pin: ", this->busy_pin_);
-  if (this->tcxo_voltage_ != TcxoVoltage::NONE) {
-    ESP_LOGCONFIG(TAG, "TCXO voltage code: 0x%02X", static_cast<uint8_t>(this->tcxo_voltage_));
-  }
+  if (this->tcxo_voltage_ != 0xFF)
+    ESP_LOGCONFIG(TAG, "TCXO voltage code: 0x%02X", this->tcxo_voltage_);
   ESP_LOGCONFIG(TAG, "DIO2 as RF switch: %s", YESNO(this->rf_switch_));
   ESP_LOGCONFIG(TAG, "Regulator: %s", this->use_dcdc_ ? "DC-DC" : "LDO");
   ESP_LOGCONFIG(TAG, "RX gain: %s", this->rx_boost_ ? "boosted" : "power saving");
@@ -242,11 +160,23 @@ bool SX1262::wait_for(Interrupt interrupt, TickType_t timeout) {
   return false;
 }
 
+void SX1262::execute_setup_commands(std::span<const uint8_t> commands) {
+  while (!commands.empty()) {
+    const auto length = commands[0];
+    this->command(static_cast<Opcode>(commands[1]), commands.subspan(2, length));
+    commands = commands.subspan(length + 2);
+  }
+}
+
 void SX1262::command(Opcode opcode, std::initializer_list<uint8_t> parameters, std::span<uint8_t> response) {
+  this->command(opcode, std::span{parameters.begin(), parameters.size()}, response);
+}
+
+void SX1262::command(Opcode opcode, std::span<const uint8_t> parameters, std::span<uint8_t> response) {
   this->wait_for_busy();
   this->enable();
   this->write_byte(static_cast<uint8_t>(opcode));
-  this->write_array(parameters.begin(), parameters.size());
+  this->write_array(parameters.data(), parameters.size());
   if (!response.empty()) {
     // Reads return the status byte before the data.
     this->write_byte(0x00);
@@ -266,6 +196,10 @@ void SX1262::write_register(Register address, std::initializer_list<uint8_t> dat
     this->command(Opcode::WRITE_REGISTER, {byte(raw, 1), byte(raw, 0), value});
     raw++;
   }
+}
+
+void SX1262::write_register(uint16_t address, uint8_t value) {
+  this->command(Opcode::WRITE_REGISTER, {byte(address, 1), byte(address, 0), value});
 }
 
 uint8_t SX1262::available_bytes() {

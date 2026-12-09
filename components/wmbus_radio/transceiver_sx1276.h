@@ -17,25 +17,17 @@ class SX1276 final : public Transceiver {
 
   void set_reset_pin(InternalGPIOPin *reset_pin) { this->reset_pin_ = reset_pin; }
   void set_dio1_pin(InternalGPIOPin *dio1_pin) { this->dio1_pin_ = dio1_pin; }
-  void set_lna_boost(bool lna_boost) { this->lna_boost_ = lna_boost; }
-  void set_frequency(uint32_t frequency) { this->frequency_ = frequency; }
-  void set_bandwidth(uint32_t bandwidth) { this->bandwidth_ = bandwidth; }
-  void set_bitrate(uint32_t bitrate) { this->bitrate_ = bitrate; }
-  void set_deviation(uint32_t deviation) { this->deviation_ = deviation; }
+  void set_registers(const RegisterValue *registers, size_t size) { this->registers_ = {registers, size}; }
+  void write_register(uint8_t address, uint8_t value);
 
  private:
   enum class Register : uint8_t;
   InternalGPIOPin *reset_pin_;
   InternalGPIOPin *dio1_pin_;
-  bool lna_boost_;
-  uint32_t frequency_;
-  uint32_t bandwidth_;
-  uint32_t bitrate_;
-  uint32_t deviation_;
   InterruptContext data_ready_interrupt_;
+  std::span<const RegisterValue> registers_;
 
   uint8_t read_register(Register address);
-  void write_register(Register address, std::initializer_list<uint8_t> data);
 };
 
 }  // namespace wmbus_radio

@@ -12,6 +12,11 @@ namespace wmbus_radio {
 
 constexpr uint8_t byte(uint32_t val, uint8_t n) { return static_cast<uint8_t>(val >> (n * 8)); }
 
+struct RegisterValue {
+  uint16_t address;
+  uint8_t value;
+};
+
 class Transceiver : public Component,
                     public spi::SPIDevice<spi::BIT_ORDER_MSB_FIRST, spi::CLOCK_POLARITY_LOW, spi::CLOCK_PHASE_LEADING,
                                           spi::DATA_RATE_8MHZ> {
