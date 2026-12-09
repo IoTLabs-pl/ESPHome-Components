@@ -4,7 +4,7 @@
   bit_width: 16
   offset: -1
   multiplier: 0.00390625 # 1/256
-  device_class: volume_flow_rate
+  device_class: "volume_flow_rate"
 5: 
   name: "Main Inlet Temperature"
   device_class: "temperature"
