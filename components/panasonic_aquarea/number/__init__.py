@@ -52,7 +52,6 @@ class NumberDescriptor(PlatformDescriptor, NumberTraits):
     set: int | str
     unit_of_measurement: str = cv.UNDEFINED
     device_class: str = cv.UNDEFINED
-    entity_category: str = cv.UNDEFINED
     variants: tuple[NumberVariant, ...] = ()
 
     ALLOWED_EXTRACTORS: ClassVar = (FloatExtractorConfig,)

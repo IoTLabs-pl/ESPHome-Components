@@ -1,5 +1,5 @@
 5:
-  name: Heat Request Zone 1
+  name: "Heat Request Zone 1"
   byte: 38
   offset: -128
   device_class: "temperature"
@@ -21,7 +21,7 @@
       min: -5
       max: 5
 6:
-  name: Cool Request Zone 1
+  name: "Cool Request Zone 1"
   byte: 39
   offset: -128
   device_class: "temperature"
@@ -43,7 +43,7 @@
       min: -5
       max: 5
 7:
-  name: Heat Request Zone 2
+  name: "Heat Request Zone 2"
   byte: 40
   offset: -128
   device_class: "temperature"
@@ -65,7 +65,7 @@
       min: -5
       max: 5
 8:
-  name: Cool Request Zone 2
+  name: "Cool Request Zone 2"
   byte: 41
   offset: -128
   device_class: "temperature"
@@ -87,20 +87,21 @@
       min: -5
       max: 5
 11:
-  name: DHW Target Temperature
+  name: "DHW Target Temperature"
   byte: 42
   offset: -128
   min: 40
   max: 75
   device_class: "temperature"
 15:
-  name: Max Pump Duty
+  name: "Max Pump Duty"
   byte: 45
   offset: -1
   min: 64
   max: 254
+  entity_category: "config"
 "16:1":
-  name: Heat Target High Zone 1
+  name: "Heat Target High Zone 1"
   byte: 75
   offset: -128
   min: 20
@@ -108,7 +109,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:2":
-  name: Heat Target Low Zone 1
+  name: "Heat Target Low Zone 1"
   byte: 76
   offset: -128
   min: 20
@@ -116,7 +117,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:3":
-  name: Heat Outside Low Zone 1
+  name: "Heat Outside Low Zone 1"
   byte: 77
   offset: -128
   min: -20
@@ -124,7 +125,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:4":
-  name: Heat Outside High Zone 1
+  name: "Heat Outside High Zone 1"
   byte: 78
   offset: -128
   min: -20
@@ -132,7 +133,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:5":
-  name: Heat Target High Zone 2
+  name: "Heat Target High Zone 2"
   byte: 79
   offset: -128
   min: 20
@@ -140,7 +141,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:6":
-  name: Heat Target Low Zone 2
+  name: "Heat Target Low Zone 2"
   byte: 80
   offset: -128
   min: 20
@@ -148,7 +149,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:7":
-  name: Heat Outside Low Zone 2
+  name: "Heat Outside Low Zone 2"
   byte: 81
   offset: -128
   min: -20
@@ -156,7 +157,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:8":
-  name: Heat Outside High Zone 2
+  name: "Heat Outside High Zone 2"
   byte: 82
   offset: -128
   min: -20
@@ -164,7 +165,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:9":
-  name: Cool Target High Zone 1
+  name: "Cool Target High Zone 1"
   byte: 86
   offset: -128
   min: 5
@@ -172,7 +173,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:10":
-  name: Cool Target Low Zone 1
+  name: "Cool Target Low Zone 1"
   byte: 87
   offset: -128
   min: 5
@@ -180,7 +181,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:11":
-  name: Cool Outside Low Zone 1
+  name: "Cool Outside Low Zone 1"
   byte: 88
   offset: -128
   min: 15
@@ -188,7 +189,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:12":
-  name: Cool Outside High Zone 1
+  name: "Cool Outside High Zone 1"
   byte: 89
   offset: -128
   min: 15
@@ -196,7 +197,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:13":
-  name: Cool Target High Zone 2
+  name: "Cool Target High Zone 2"
   byte: 90
   offset: -128
   min: 5
@@ -204,7 +205,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:14":
-  name: Cool Target Low Zone 2
+  name: "Cool Target Low Zone 2"
   byte: 91
   offset: -128
   min: 5
@@ -212,7 +213,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:15":
-  name: Cool Outside Low Zone 2
+  name: "Cool Outside Low Zone 2"
   byte: 92
   offset: -128
   min: 15
@@ -220,7 +221,7 @@
   device_class: "temperature"
   entity_category: "config"
 "16:16":
-  name: Cool Outside High Zone 2
+  name: "Cool Outside High Zone 2"
   byte: 93
   offset: -128
   min: 15
@@ -228,99 +229,112 @@
   device_class: "temperature"
   entity_category: "config"
 18:
-  name: Floor Heat Delta
+  name: "Floor Heat Delta"
   byte: 84
   offset: -128
   min: 1
   max: 15
   device_class: "temperature"
+  entity_category: "config"
 19:
-  name: Floor Cool Delta
+  name: "Floor Cool Delta"
   byte: 94
   offset: -128
   min: 1
   max: 15
   device_class: "temperature"
+  entity_category: "config"
 20:
-  name: DHW Heat Delta
+  name: "DHW Heat Delta"
   byte: 99
   offset: -128
   min: -12
   max: -2
   device_class: "temperature"
+  entity_category: "config"
 21:
-  name: Heater Delay Time
+  name: "Heater Delay Time"
   byte: 104
   offset: -1
   min: 0
   max: 250
   unit_of_measurement: "min"
   device_class: "duration"
+  entity_category: "config"
 22:
-  name: Heater Start Delta
+  name: "Heater Start Delta"
   byte: 105
   offset: -128
   min: 1
   max: 15
   device_class: "temperature"
+  entity_category: "config"
 23:
-  name: Heater Stop Delta
+  name: "Heater Stop Delta"
   byte: 106
   offset: -128
   min: 1
   max: 15
   device_class: "temperature"
+  entity_category: "config"
 27:
-  name: Buffer Delta
+  name: "Buffer Delta"
   byte: 59
   offset: -128
   min: 0
   max: 10
   device_class: "temperature"
+  entity_category: "config"
 29:
-  name: Heating Off Outdoor Temp
+  name: "Heating Off Outdoor Temp"
   byte: 83
   offset: -128
   min: 5
   max: 35
   device_class: "temperature"
+  entity_category: "config"
 36:
-  name: Bivalent Start Temp
+  name: "Bivalent Start Temp"
   byte: 65
   offset: -128
   min: -15
   max: 35
   device_class: "temperature"
+  entity_category: "config"
 37:
-  name: Bivalent AP Start Temp
+  name: "Bivalent AP Start Temp"
   byte: 66
   offset: -128
   min: -10
   max: 0
   device_class: "temperature"
+  entity_category: "config"
 38:
-  name: Bivalent AP Stop Temp
+  name: "Bivalent AP Stop Temp"
   byte: 68
   offset: -128
   min: -10
   max: 0
   device_class: "temperature"
+  entity_category: "config"
 46:
-  name: Heater On Outdoor Temp
+  name: "Heater On Outdoor Temp"
   byte: 85
   offset: -128
   min: -15
   max: 20
   device_class: "temperature"
+  entity_category: "config"
 49:
-  name: Sterilization Temperature
+  name: "Sterilization Temperature"
   byte: 100
   offset: -128
   min: 55
   max: 75
   device_class: "temperature"
+  entity_category: "config"
 50:
-  name: Sterilization Max Time
+  name: "Sterilization Max Time"
   byte: 101
   offset: -1
   min: 5
@@ -328,22 +342,25 @@
   step: 5
   unit_of_measurement: "min"
   device_class: "duration"
+  entity_category: "config"
 51:
-  name: Heat to Cool Temperature
+  name: "Heat to Cool Temperature"
   byte: 95
   offset: -128
   min: -127
   max: 127
   device_class: "temperature"
+  entity_category: "config"
 52:
-  name: Cool to Heat Temperature
+  name: "Cool to Heat Temperature"
   byte: 96
   offset: -128
   min: -127
   max: 127
   device_class: "temperature"
+  entity_category: "config"
 53:
-  name: Room Operation Max Time
+  name: "Room Operation Max Time"
   byte: 97
   offset: -1
   multiplier: 30
@@ -352,11 +369,13 @@
   step: 30
   unit_of_measurement: "min"
   device_class: "duration"
+  entity_category: "config"
 54:
-  name: DHW Heat-up Max Time
+  name: "DHW Heat-up Max Time"
   byte: 98
   offset: -1
   min: 1
   max: 254
   unit_of_measurement: "min"
   device_class: "duration"
+  entity_category: "config"

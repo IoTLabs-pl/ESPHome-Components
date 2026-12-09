@@ -37,6 +37,14 @@ sensor:
     top: 5
   - platform: panasonic_aquarea
     top: 6
+  - platform: panasonic_aquarea
+    top: 174
+  - platform: panasonic_aquarea
+    top: 177
+  - platform: panasonic_aquarea
+    top: 184
+  - platform: panasonic_aquarea
+    top: 197
 
 switch:
   - platform: panasonic_aquarea
@@ -51,6 +59,8 @@ binary_sensor:
     top: 26
   - platform: panasonic_aquarea
     top: 166
+  - platform: panasonic_aquarea
+    top: 170
 
 text_sensor:
   - platform: panasonic_aquarea
@@ -65,6 +75,10 @@ text_sensor:
     top: 146
   - platform: panasonic_aquarea
     top: 147
+  - platform: panasonic_aquarea
+    top: 180
+  - platform: panasonic_aquarea
+    top: 198
 
 select:
   - platform: panasonic_aquarea

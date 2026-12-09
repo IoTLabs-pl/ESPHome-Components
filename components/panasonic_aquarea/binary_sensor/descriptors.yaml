@@ -1,104 +1,134 @@
 26:
-  name: Defrosting
+  name: "Defrosting"
   byte: 111
   bit: 5
-  device_class: running
+  device_class: "running"
 60:
-  name: Internal Heater
+  name: "Internal Heater"
   byte: 112
   bit: 7
-  device_class: running
+  device_class: "running"
 61:
-  name: External Heater
+  name: "External Heater"
   byte: 112
   bit: 5
-  device_class: running
+  device_class: "running"
 69:
-  name: Sterilization
+  name: "Sterilization"
   byte: 117
   bit: 5
-  device_class: running
+  device_class: "running"
 100:
-  name: DHW Installed
+  name: "DHW Installed"
   byte: 24
   bit: 7
+  entity_category: "diagnostic"
 109:
-  name: Anti Freeze Mode
+  name: "Anti Freeze Mode"
   byte: 20
   bit: 5
-  device_class: running
+  device_class: "running"
 110:
-  name: Optional PCB
+  name: "Optional PCB"
   byte: 20
   bit: 7
+  entity_category: "diagnostic"
 123:
-  name: Pump Zone 2
+  name: "Pump Zone 2"
   byte: 116
   bit: 1
 124:
-  name: Pump Zone 1
+  name: "Pump Zone 1"
   byte: 116
   bit: 3
 132:
-  name: Bivalent Advanced Heat
+  name: "Bivalent Advanced Heat"
   byte: 26
   bit: 3
+  entity_category: "diagnostic"
 133:
-  name: Bivalent Advanced DHW
+  name: "Bivalent Advanced DHW"
   byte: 26
   bit: 1
+  entity_category: "diagnostic"
 144:
-  name: Dry Concrete
+  name: "Dry Concrete"
   byte: 5
   bit: 7
-  device_class: running
+  device_class: "running"
+  entity_category: "diagnostic"
 149:
-  name: SG Ready Control
+  name: "SG Ready Control"
   byte: 27
   bit: 5
+  entity_category: "diagnostic"
 150:
-  name: Demand Control
+  name: "Demand Control"
   byte: 27
   bit: 7
+  entity_category: "diagnostic"
 151:
-  name: DHW Defrost
+  name: "DHW Defrost"
   byte: 30
   bit: 7
+  entity_category: "diagnostic"
 160:
-  name: Quiet Mode
+  name: "Quiet Mode"
   byte: 110
   bit: 1
-  device_class: running
+  device_class: "running"
 161:
-  name: Powerful Mode
+  name: "Powerful Mode"
   byte: 110
   bit: 3
-  device_class: running
+  device_class: "running"
 163:
-  name: External Switch
+  name: "External Switch"
   byte: 110
   bit: 7
-  device_class: opening
+  device_class: "opening"
 164:
-  name: Bivalent Boiler Contact
+  name: "Bivalent Boiler Contact"
   byte: 112
   bit: 1
-  device_class: running
+  device_class: "running"
 165:
-  name: Zone 2 Active
+  name: "Zone 2 Active"
   byte: 117
   bit: 7
   bit_width: 1
 166:
-  name: Zone 1 Active
+  name: "Zone 1 Active"
   byte: 117
   bit: 8
   bit_width: 1
 167:
-  name: Backup Heater Enabled
+  name: "Backup Heater Enabled"
   byte: 120
   bit: 3
+  entity_category: "diagnostic"
 168:
-  name: Cooling Enabled
+  name: "Cooling Enabled"
   byte: 120
   bit: 5
+  entity_category: "diagnostic"
+170:
+  name: "Static Pressure"
+  byte: 31
+  bit: 3
+  entity_category: "diagnostic"
+179:
+  name: "Anti Stick Mode"
+  byte: 34
+  bit: 1
+  entity_category: "diagnostic"
+181:
+  name: "Bivalent External Pump"
+  byte: 27
+  bit: 1
+  entity_category: "diagnostic"
+194:
+  name: "Defrost Signal"
+  byte: 28
+  bit: 1
+  entity_category: "diagnostic"

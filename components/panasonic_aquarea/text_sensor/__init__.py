@@ -47,6 +47,7 @@ class TextSensorDescriptor(PlatformDescriptor):
         return text_sensor.text_sensor_schema(
             LabelTextSensorClass if self.labelled else TextSensorClass,
             icon=self.icon,
+            entity_category=self.entity_category,
         )
 
     async def create_entity(self, config: dict):

@@ -4,6 +4,7 @@
 |------|-------------|--------------|---------|
 | Alt External Sensor | `switch` | `SET25` | <pre lang="yaml"><code>switch:&#13;  - platform: panasonic_aquarea&#13;    set: 25</code></pre> |
 | Anti Freeze Mode | `binary_sensor` | `TOP109` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 109</code></pre> |
+| Anti Stick Mode | `binary_sensor` | `TOP179` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 179</code></pre> |
 | Backup Heater Enabled | `binary_sensor` | `TOP167` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 167</code></pre> |
 | Bivalent Advanced DHW | `binary_sensor` | `TOP133` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 133</code></pre> |
 | Bivalent Advanced DHW Delay | `sensor` | `TOP138` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 138</code></pre> |
@@ -14,7 +15,9 @@
 | Bivalent AP Stop Temp | `number` | `SET38` | <pre lang="yaml"><code>number:&#13;  - platform: panasonic_aquarea&#13;    set: 38</code></pre> |
 | Bivalent Boiler Contact | `binary_sensor` | `TOP164` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 164</code></pre> |
 | Bivalent Control | `switch` | `SET34` | <pre lang="yaml"><code>switch:&#13;  - platform: panasonic_aquarea&#13;    set: 34</code></pre> |
+| Bivalent External Pump | `binary_sensor` | `TOP181` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 181</code></pre> |
 | Bivalent Mode | `select` | `SET35` | <pre lang="yaml"><code>select:&#13;  - platform: panasonic_aquarea&#13;    set: 35</code></pre> |
+| Bivalent Operating Mode | `text_sensor` | `TOP180` | <pre lang="yaml"><code>text_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 180</code></pre> |
 | Bivalent Start Temp | `number` | `SET36` | <pre lang="yaml"><code>number:&#13;  - platform: panasonic_aquarea&#13;    set: 36</code></pre> |
 | Buffer Delta | `number` | `SET27` | <pre lang="yaml"><code>number:&#13;  - platform: panasonic_aquarea&#13;    set: 27</code></pre> |
 | Buffer Installed | `switch` | `SET28` | <pre lang="yaml"><code>switch:&#13;  - platform: panasonic_aquarea&#13;    set: 28</code></pre> |
@@ -39,9 +42,11 @@
 | Cool to Heat Temperature | `number` | `SET52` | <pre lang="yaml"><code>number:&#13;  - platform: panasonic_aquarea&#13;    set: 52</code></pre> |
 | Cooling Enabled | `binary_sensor` | `TOP168` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 168</code></pre> |
 | Cooling Mode | `text_sensor` | `TOP81` | <pre lang="yaml"><code>text_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 81</code></pre> |
+| Defrost Signal | `binary_sensor` | `TOP194` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 194</code></pre> |
 | Defrost Temperature | `sensor` | `TOP52` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 52</code></pre> |
 | Defrosting | `binary_sensor` | `TOP26` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 26</code></pre> |
 | Demand Control | `binary_sensor` | `TOP150` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 150</code></pre> |
+| DHW Booster Delay | `sensor` | `TOP173` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 173</code></pre> |
 | DHW Capacity Mode | `text_sensor` | `TOP145` | <pre lang="yaml"><code>text_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 145</code></pre> |
 | DHW Defrost | `binary_sensor` | `TOP151` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 151</code></pre> |
 | DHW Heat Delta | `number` | `SET20` | <pre lang="yaml"><code>number:&#13;  - platform: panasonic_aquarea&#13;    set: 20</code></pre> |
@@ -62,6 +67,9 @@
 | Dry Concrete | `binary_sensor` | `TOP144` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 144</code></pre> |
 | Dry Concrete Target Temperature | `sensor` | `TOP152` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 152</code></pre> |
 | Economizer Outlet Temperature | `sensor` | `TOP117` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 117</code></pre> |
+| Efficiency Stage 1 Time | `sensor` | `TOP174` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 174</code></pre> |
+| Efficiency Stage 2 Time | `sensor` | `TOP175` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 175</code></pre> |
+| Efficiency Stage 3 Time | `sensor` | `TOP176` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 176</code></pre> |
 | Error | `text_sensor` | `TOP44` | <pre lang="yaml"><code>text_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 44</code></pre> |
 | Eva Outlet Temperature | `sensor` | `TOP53` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 53</code></pre> |
 | Expansion Valve | `sensor` | `TOP142` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 142</code></pre> |
@@ -72,6 +80,8 @@
 | External Heater | `binary_sensor` | `TOP61` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 61</code></pre> |
 | External Pad Heater | `select` | `SET26` | <pre lang="yaml"><code>select:&#13;  - platform: panasonic_aquarea&#13;    set: 26</code></pre> |
 | External Switch | `binary_sensor` | `TOP163` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 163</code></pre> |
+| Extra Pump Mode | `text_sensor` | `TOP183` | <pre lang="yaml"><code>text_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 183</code></pre> |
+| Extra Pump Use | `text_sensor` | `TOP182` | <pre lang="yaml"><code>text_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 182</code></pre> |
 | Fan1 Motor Speed | `sensor` | `TOP62` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 62</code></pre> |
 | Fan2 Motor Speed | `sensor` | `TOP63` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 63</code></pre> |
 | Floor Cool Delta | `number` | `SET19` | <pre lang="yaml"><code>number:&#13;  - platform: panasonic_aquarea&#13;    set: 19</code></pre> |
@@ -88,7 +98,9 @@
 | Heat Power Consumption Extra | `sensor` | `TOPx0` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: "x0"</code></pre> |
 | Heat Power Production | `sensor` | `TOP15` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 15</code></pre> |
 | Heat Power Production Extra | `sensor` | `TOPx3` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: "x3"</code></pre> |
+| Heat Pump Capacity | `sensor` | `TOP197` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 197</code></pre> |
 | Heat Pump Model | `text_sensor` | `TOP92` | <pre lang="yaml"><code>text_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 92</code></pre> |
+| Heat Pump Type | `text_sensor` | `TOP198` | <pre lang="yaml"><code>text_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 198</code></pre> |
 | Heat Request Temperature With Buffer | `sensor` | `TOP169` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 169</code></pre> |
 | Heat Request Zone 1 | `number` | `SET5` | <pre lang="yaml"><code>number:&#13;  - platform: panasonic_aquarea&#13;    set: 5</code></pre> |
 | Heat Request Zone 2 | `number` | `SET7` | <pre lang="yaml"><code>number:&#13;  - platform: panasonic_aquarea&#13;    set: 7</code></pre> |
@@ -105,6 +117,8 @@
 | Heating Control | `select` | `SET39` | <pre lang="yaml"><code>select:&#13;  - platform: panasonic_aquarea&#13;    set: 39</code></pre> |
 | Heating Mode | `text_sensor` | `TOP76` | <pre lang="yaml"><code>text_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 76</code></pre> |
 | Heating Off Outdoor Temp | `number` | `SET29` | <pre lang="yaml"><code>number:&#13;  - platform: panasonic_aquarea&#13;    set: 29</code></pre> |
+| Heating On Delay | `sensor` | `TOP172` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 172</code></pre> |
+| Heating On Outdoor Temperature | `sensor` | `TOP171` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 171</code></pre> |
 | High Pressure | `sensor` | `TOP64` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 64</code></pre> |
 | Holiday Mode | `select` | `SET2` | <pre lang="yaml"><code>select:&#13;  - platform: panasonic_aquarea&#13;    set: 2</code></pre> |
 | Inside Pipe Temperature | `sensor` | `TOP51` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 51</code></pre> |
@@ -147,14 +161,28 @@
 | Room Thermostat Temperature | `sensor` | `TOP33` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 33</code></pre> |
 | Second Inlet Temperature | `sensor` | `TOP116` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 116</code></pre> |
 | Second Room Thermostat Temperature | `sensor` | `TOP118` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 118</code></pre> |
+| Sensor Offset DHW Tank | `sensor` | `TOP195` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 195</code></pre> |
+| Sensor Offset Flow | `sensor` | `TOP196` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 196</code></pre> |
+| Sensor Offset Outdoor | `sensor` | `TOP178` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 178</code></pre> |
+| Sensor Offset Remote Th1 | `sensor` | `TOP177` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 177</code></pre> |
+| Sensor Offset Return | `sensor` | `TOP193` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 193</code></pre> |
 | Sensor Settings Zone 1 | `text_sensor` | `TOP111` | <pre lang="yaml"><code>text_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 111</code></pre> |
 | Sensor Settings Zone 2 | `text_sensor` | `TOP112` | <pre lang="yaml"><code>text_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 112</code></pre> |
 | Set Pump Max Speed | `button` | `SET14:1` | <pre lang="yaml"><code>button:&#13;  - platform: panasonic_aquarea&#13;    set: "14:1"</code></pre> |
+| SG Ready 1 Cool Capacity | `sensor` | `TOP191` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 191</code></pre> |
+| SG Ready 1 Cool Power | `sensor` | `TOP186` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 186</code></pre> |
 | SG Ready 1 DHW Capacity | `sensor` | `TOP155` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 155</code></pre> |
+| SG Ready 1 DHW Power | `sensor` | `TOP184` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 184</code></pre> |
 | SG Ready 1 Heat Capacity | `sensor` | `TOP154` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 154</code></pre> |
+| SG Ready 1 Heat Power | `sensor` | `TOP185` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 185</code></pre> |
+| SG Ready 2 Cool Capacity | `sensor` | `TOP192` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 192</code></pre> |
+| SG Ready 2 Cool Power | `sensor` | `TOP189` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 189</code></pre> |
 | SG Ready 2 DHW Capacity | `sensor` | `TOP157` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 157</code></pre> |
+| SG Ready 2 DHW Power | `sensor` | `TOP187` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 187</code></pre> |
 | SG Ready 2 Heat Capacity | `sensor` | `TOP156` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 156</code></pre> |
+| SG Ready 2 Heat Power | `sensor` | `TOP188` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 188</code></pre> |
 | SG Ready Control | `binary_sensor` | `TOP149` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 149</code></pre> |
+| SG Ready Stop Power | `sensor` | `TOP190` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 190</code></pre> |
 | Smart DHW | `select` | `SET40` | <pre lang="yaml"><code>select:&#13;  - platform: panasonic_aquarea&#13;    set: 40</code></pre> |
 | Solar Frost Protection | `sensor` | `TOP104` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 104</code></pre> |
 | Solar High Limit | `sensor` | `TOP105` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 105</code></pre> |
@@ -163,6 +191,7 @@
 | Solar On Delta | `sensor` | `TOP102` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 102</code></pre> |
 | Solar Temperature | `sensor` | `TOP47` | <pre lang="yaml"><code>sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 47</code></pre> |
 | State | `switch` | `SET1` | <pre lang="yaml"><code>switch:&#13;  - platform: panasonic_aquarea&#13;    set: 1</code></pre> |
+| Static Pressure | `binary_sensor` | `TOP170` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 170</code></pre> |
 | Sterilization | `binary_sensor` | `TOP69` | <pre lang="yaml"><code>binary_sensor:&#13;  - platform: panasonic_aquarea&#13;    top: 69</code></pre> |
 | Sterilization Max Time | `number` | `SET50` | <pre lang="yaml"><code>number:&#13;  - platform: panasonic_aquarea&#13;    set: 50</code></pre> |
 | Sterilization Temperature | `number` | `SET49` | <pre lang="yaml"><code>number:&#13;  - platform: panasonic_aquarea&#13;    set: 49</code></pre> |

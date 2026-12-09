@@ -1,5 +1,5 @@
 from abc import ABC, abstractmethod
-from dataclasses import dataclass, fields
+from dataclasses import dataclass, field, fields
 from pathlib import Path
 from typing import Any, ClassVar, TypeVar, Generic
 from importlib import import_module
@@ -23,6 +23,7 @@ class PlatformDescriptor(ABC, Generic[T]):
     platform: "Platform"
     name: str
     extractor: ExtractorConfig
+    entity_category: str = field(default=cv.UNDEFINED, kw_only=True)
 
     ALLOWED_EXTRACTORS: ClassVar[tuple[type[ExtractorConfig], ...]] = ()
 

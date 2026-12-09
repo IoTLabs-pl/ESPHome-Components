@@ -68,6 +68,7 @@
   bit: 3
   bit_width: 2
   icon: "mdi:radiator"
+  entity_category: "config"
   labels:
     - "Disabled"
     - "Type-A"
@@ -78,6 +79,7 @@
   byte: 26
   bit: 5
   bit_width: 2
+  entity_category: "config"
   labels:
     - "Alternative"
     - "Parallel"
@@ -89,6 +91,7 @@
   bit: 5
   bit_width: 2
   icon: "mdi:tune"
+  entity_category: "config"
   labels:
     - "Comfort"
     - "Efficiency"
@@ -99,6 +102,7 @@
   bit: 1
   bit_width: 2
   icon: "mdi:water-boiler"
+  entity_category: "config"
   labels:
     - "Variable"
     - "Standard"
@@ -109,6 +113,7 @@
   bit: 3
   bit_width: 2
   icon: "mdi:sleep"
+  entity_category: "config"
   labels:
     - "Sound"
     - "Capacity"
@@ -119,6 +124,7 @@
   bit: 3
   bit_width: 2
   icon: "mdi:pump"
+  entity_category: "config"
   labels:
     - "DeltaT"
     - "Max flow"
@@ -129,6 +135,7 @@
   bit: 7
   bit_width: 2
   icon: "mdi:thermometer"
+  entity_category: "config"
   labels:
     - "Top"
     - "Center"

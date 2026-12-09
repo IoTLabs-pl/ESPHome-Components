@@ -32,7 +32,10 @@ class SwitchDescriptor(PlatformDescriptor):
     ALLOWED_EXTRACTORS: ClassVar = (BinaryExtractorConfig,)
 
     def create_entity_schema(self) -> cv.Schema:
-        return switch.switch_schema(class_=SwitchClass)
+        return switch.switch_schema(
+            class_=SwitchClass,
+            entity_category=self.entity_category,
+        )
 
     async def create_entity(self, config: dict):
         return await switch.new_switch(config)

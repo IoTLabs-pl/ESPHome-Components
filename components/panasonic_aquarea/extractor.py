@@ -46,6 +46,7 @@ class BinaryExtractorConfig(ExtractorConfig):
 @dataclass(frozen=True)
 class FloatExtractorConfig(ExtractorConfig):
     byte: int
+    bit: int = 1
     bit_width: int = 8
     offset: float = 0.0
     multiplier: float = 1.0
@@ -53,6 +54,7 @@ class FloatExtractorConfig(ExtractorConfig):
     def build(self) -> cg.MockObj:
         return FloatExtractor.new(
             self.byte,
+            self.bit,
             self.bit_width,
             self.offset,
             self.multiplier,
