@@ -1,7 +1,9 @@
 #include "transceiver_sx1276.h"
 
+#include <algorithm>
 #include <array>
 #include <cmath>
+#include <ranges>
 
 #include "esphome/core/log.h"
 
@@ -34,22 +36,27 @@ enum class SX1276::Register : uint8_t {
   BITRATE_FRAC = 0x5D,
 };
 
-static uint8_t bandwidth_register(uint32_t target) {
-  uint8_t best = 0;
-  double best_difference = INFINITY;
-  for (uint8_t exponent = 0; exponent < 8; exponent++) {
-    for (uint8_t mantissa_code = 0; mantissa_code < 3; mantissa_code++) {
-      constexpr std::array mantissas{16, 20, 24};
-      const auto bandwidth = static_cast<double>(F_OSC) / (mantissas[mantissa_code] * (1U << (exponent + 2)));
-      const double difference = std::abs(bandwidth - target);
-      if (difference < best_difference) {
-        best = (mantissa_code << 3) | exponent;
-        best_difference = difference;
-      }
-    }
-  }
-  return best;
+struct BandwidthEncoding {
+  uint8_t value;
+  float hz;
+};
+
+static BandwidthEncoding nearest_bandwidth(uint32_t target) {
+  constexpr std::array mantissas{16, 20, 24};
+  auto entry = [&](uint8_t index) -> BandwidthEncoding {
+    const uint8_t exponent = index / 3;
+    const uint8_t mantissa_code = index % 3;
+    return {static_cast<uint8_t>((mantissa_code << 3) | exponent),
+            static_cast<float>(F_OSC) / (mantissas[mantissa_code] * (1U << (exponent + 2)))};
+  };
+  const uint8_t best = std::ranges::min(std::views::iota(uint8_t{0}, uint8_t{24}), {},
+                                        [&](uint8_t i) { return std::abs(entry(i).hz - target); });
+  return entry(best);
 }
+
+static uint32_t frequency_word(uint32_t frequency) { return ((uint64_t) frequency * (1 << 19)) / F_OSC; }
+static uint16_t deviation_word(uint32_t deviation) { return ((uint64_t) deviation * (1 << 19)) / F_OSC; }
+static uint32_t bitrate_word(uint32_t bitrate) { return (F_OSC << 4) / bitrate; }
 
 void SX1276::setup() {
   this->reset_pin_->setup();
@@ -73,19 +80,19 @@ void SX1276::setup() {
   }
 
   ESP_LOGVV(TAG, "setting radio frequency");
-  const uint32_t frf = ((uint64_t) this->frequency_ * (1 << 19)) / F_OSC;
+  const uint32_t frf = frequency_word(this->frequency_);
   this->write_register(Register::FRF_MSB, {byte(frf, 2), byte(frf, 1), byte(frf, 0)});
 
   ESP_LOGVV(TAG, "setting radio bandwidth");
-  const uint8_t bandwidth = bandwidth_register(this->bandwidth_);
+  const uint8_t bandwidth = nearest_bandwidth(this->bandwidth_).value;
   this->write_register(Register::RX_BW, {bandwidth, bandwidth});
 
   ESP_LOGVV(TAG, "set frequency deviation");
-  const uint16_t frd = ((uint64_t) this->deviation_ * (1 << 19)) / F_OSC;
+  const uint16_t frd = deviation_word(this->deviation_);
   this->write_register(Register::FDEV_MSB, {byte(frd, 1), byte(frd, 0)});
 
   ESP_LOGVV(TAG, "set bitrate");
-  const uint32_t br = (F_OSC << 4) / this->bitrate_;  // 1/16 steps
+  const uint32_t br = bitrate_word(this->bitrate_);  // 1/16 steps
   this->write_register(Register::BITRATE_FRAC, {static_cast<uint8_t>(br & 0x0F)});
   this->write_register(Register::BITRATE_MSB, {byte(br >> 4, 1), byte(br >> 4, 0)});
 
@@ -132,6 +139,14 @@ void SX1276::dump_config() {
   LOG_PIN("Reset Pin: ", this->reset_pin_);
   LOG_PIN("DIO1 Pin: ", this->dio1_pin_);
   ESP_LOGCONFIG(TAG, "LNA boost: %s", YESNO(this->lna_boost_));
+  const uint32_t actual_frequency = (uint64_t{frequency_word(this->frequency_)} * F_OSC) >> 19;
+  const uint32_t actual_deviation = (uint64_t{deviation_word(this->deviation_)} * F_OSC) >> 19;
+  ESP_LOGCONFIG(TAG, "Frequency: %.4f MHz (requested %.4f MHz)", actual_frequency / 1e6f, this->frequency_ / 1e6f);
+  ESP_LOGCONFIG(TAG, "Bandwidth: %.1f kHz (requested %.1f kHz)", nearest_bandwidth(this->bandwidth_).hz / 1e3f,
+                this->bandwidth_ / 1e3f);
+  ESP_LOGCONFIG(TAG, "Bitrate: %.1f kbps (requested %.1f kbps)", 16.0f * F_OSC / bitrate_word(this->bitrate_) / 1e3f,
+                this->bitrate_ / 1e3f);
+  ESP_LOGCONFIG(TAG, "Deviation: %.1f kHz (requested %.1f kHz)", actual_deviation / 1e3f, this->deviation_ / 1e3f);
 }
 
 void SX1276::start_receiver(TaskHandle_t receiver_task) {
