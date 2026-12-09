@@ -15,7 +15,7 @@ void BaseSensor::set_parent(Meter *parent) {
 void BaseSensor::dump_config() {
   ESP_LOGCONFIG(TAG, "wM-Bus Sensor:");
   ESP_LOGCONFIG(TAG, "  Field: %s", this->field_name_.c_str());
-  ESP_LOGCONFIG(TAG, "  Parent meter ID: %s", this->parent_->get_id().c_str());
+  ESP_LOGCONFIG(TAG, "  Parent meter ID: %s", this->parent_->id().c_str());
 }
 }  // namespace wmbus_meter
 }  // namespace esphome

@@ -9,7 +9,7 @@ from esphome.yaml_util import ESPHomeDumper
 from .drivers.loader import DOMAIN, GENERATED_DIR, AutoDriver, Driver, DriverManager, validate_driver_name
 
 CODEOWNERS = ["@kubasaw"]
-# to_json renders through ArduinoJson.
+# as_json renders through ArduinoJson.
 AUTO_LOAD = ["json"]
 
 UPSTREAM_REF = (Path(__file__).parent / ".wmbusmeters_tag").read_text(encoding="utf-8").strip()

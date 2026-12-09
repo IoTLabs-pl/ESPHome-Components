@@ -36,7 +36,7 @@ void Radio::loop() {
     return;
 
   ESP_LOGI(TAG, "Frame created (%zu bytes) [RSSI: %d, mode:%s%s]", frame->data().size(), frame->rssi(),
-           toString(frame->link_mode()), toString(frame->block_type()));
+           to_string(frame->link_mode()), to_string(frame->block_type()));
 
   this->on_frame_callback_manager_(&frame.value());
 
@@ -56,7 +56,7 @@ void Radio::receive_frame() {
   const auto rest = packet->rest();
   if (rest.empty()) {
     char hex[format_hex_pretty_size(Packet::HEAD_SIZE)];
-    ESP_LOGV(TAG, "Received invalid packet head: [%s]", format_hex_pretty_to(hex, packet->get_raw_data()));
+    ESP_LOGV(TAG, "Received invalid packet head: [%s]", format_hex_pretty_to(hex, packet->raw_data()));
     return;
   }
 

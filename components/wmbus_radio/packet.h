@@ -15,8 +15,13 @@ namespace wmbus_radio {
 enum class LinkMode { UNKNOWN = 0, C1, T1 };
 enum class BlockType { UNKNOWN = 0, A, B };
 
-const char *toString(LinkMode link_mode);
-const char *toString(BlockType type);
+const char *to_string(LinkMode link_mode);
+const char *to_string(BlockType type);
+
+[[deprecated("Use to_string(LinkMode)")]] inline const char *toString(LinkMode link_mode) {
+  return to_string(link_mode);
+}
+[[deprecated("Use to_string(BlockType)")]] inline const char *toString(BlockType type) { return to_string(type); }
 
 class FrameFormat {
  public:
@@ -58,7 +63,8 @@ struct Packet {
   void set_rssi(int8_t rssi);
 
   std::optional<Frame> convert_to_frame();
-  const std::vector<uint8_t> &get_raw_data() const;
+  const std::vector<uint8_t> &raw_data() const;
+  [[deprecated("Use raw_data()")]] const std::vector<uint8_t> &get_raw_data() const { return this->raw_data(); }
 
   LinkMode link_mode() const { return this->link_mode_; }
   BlockType block_type() const { return this->block_type_; }
@@ -78,17 +84,18 @@ struct Frame {
       : data_(std::move(data)), link_mode_(lm), block_type_(bt), rssi_(rssi) {};
 
   std::vector<uint8_t> &data();
-  LinkMode link_mode();
-  BlockType block_type();
-  int8_t rssi();
+  const std::vector<uint8_t> &data() const;
+  LinkMode link_mode() const;
+  BlockType block_type() const;
+  int8_t rssi() const;
 
   std::span<const uint8_t> as_raw() const;
-  std::string as_hex();
-  std::string as_rtlwmbus();
-  std::string meter_id();
+  std::string as_hex() const;
+  std::string as_rtlwmbus() const;
+  std::string meter_id() const;
 
   void mark_as_handled();
-  uint8_t frame_handlers_count();
+  uint8_t frame_handlers_count() const;
 
  protected:
   std::vector<uint8_t> data_;

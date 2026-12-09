@@ -59,7 +59,7 @@ wmbus_radio:
     - then:
         - logger.log:
             format: "packet of %d bytes"
-            args: ["(int) packet->get_raw_data().size()"]
+            args: ["(int) packet->raw_data().size()"]
   on_frame:
     - then:
         - wmbus_radio.send_frame_with_socket:

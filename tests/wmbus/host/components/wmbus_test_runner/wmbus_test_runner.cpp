@@ -97,7 +97,7 @@ void run_case(const std::string &line) {
     return;
   }
 
-  printf("%s%s\t%s\n", RESULT_PREFIX, meter.spec->name, meter.to_json().c_str());
+  printf("%s%s\t%s\n", RESULT_PREFIX, meter.spec->name, meter.as_json().c_str());
 }
 
 }  // namespace
