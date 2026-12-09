@@ -18,11 +18,11 @@ struct BandwidthEncoding {
   uint8_t code;
 };
 
-static constexpr std::array<BandwidthEncoding, 21> RX_BANDWIDTHS{{
+static constexpr BandwidthEncoding RX_BANDWIDTHS[] = {
     {4800, 0x1F},   {5800, 0x17},   {7300, 0x0F},   {9700, 0x1E},   {11700, 0x16},  {14600, 0x0E},  {19500, 0x1D},
     {23400, 0x15},  {29300, 0x0D},  {39000, 0x1C},  {46900, 0x14},  {58600, 0x0C},  {78200, 0x1B},  {93800, 0x13},
     {117300, 0x0B}, {156200, 0x1A}, {187200, 0x12}, {234300, 0x0A}, {312000, 0x19}, {373600, 0x11}, {467000, 0x09},
-}};
+};
 
 static BandwidthEncoding nearest_bandwidth(uint32_t target) {
   return std::ranges::min(RX_BANDWIDTHS, {}, [target](BandwidthEncoding entry) {

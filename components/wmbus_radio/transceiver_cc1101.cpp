@@ -36,10 +36,9 @@ struct ModemEncoding {
 
 template<typename GetValue>
 ModemEncoding nearest_encoding(uint32_t target, uint16_t exponent_count, uint16_t mantissa_count, GetValue get_value) {
-  const uint32_t best =
-      std::ranges::min(std::views::iota(0U, uint32_t{exponent_count} * mantissa_count), {}, [&](uint32_t i) {
-        return std::abs(get_value(i / mantissa_count, i % mantissa_count) - target);
-      });
+  const uint32_t best = std::ranges::min(
+      std::views::iota(0U, uint32_t{exponent_count} * mantissa_count), {},
+      [&](uint32_t i) { return std::abs(get_value(i / mantissa_count, i % mantissa_count) - target); });
   const auto exponent = static_cast<uint8_t>(best / mantissa_count);
   const auto mantissa = static_cast<uint8_t>(best % mantissa_count);
   return {exponent, mantissa, get_value(exponent, mantissa)};

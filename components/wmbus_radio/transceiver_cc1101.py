@@ -45,8 +45,12 @@ def config_schema(radio_type, radio_schema):
 async def to_code(config):
     var = await register_transceiver(config)
 
-    await cg.add_pin(lambda pin: var.set_gdo_pin(pin, Register.IOCFG0), config.get(CONF_GDO0_PIN))
-    await cg.add_pin(lambda pin: var.set_gdo_pin(pin, Register.IOCFG2), config.get(CONF_GDO2_PIN))
+    await cg.add_pin(
+        lambda pin: var.set_gdo_pin(pin, Register.IOCFG0), config.get(CONF_GDO0_PIN)
+    )
+    await cg.add_pin(
+        lambda pin: var.set_gdo_pin(pin, Register.IOCFG2), config.get(CONF_GDO2_PIN)
+    )
     cg.add(var.set_frequency(config[CONF_FREQUENCY]))
     cg.add(var.set_bandwidth(config[CONF_BANDWIDTH]))
     cg.add(var.set_bitrate(config[CONF_BITRATE]))
