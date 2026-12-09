@@ -529,7 +529,7 @@ Value MeterState::value(const string &name) const {
   return f == nullptr ? Value{} : value(*f);
 }
 
-string MeterState::to_json() const {
+string MeterState::as_json() const {
   esphome::json::JsonBuilder builder;
   JsonObject root = builder.root();
   root["_"] = "telegram";

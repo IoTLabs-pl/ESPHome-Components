@@ -13,7 +13,7 @@ namespace esphome {
 namespace wmbus_radio {
 ESPHOME_LOG_TAG(TAG, "wmbus");
 
-const char *toString(LinkMode link_mode) {
+const char *to_string(LinkMode link_mode) {
   switch (link_mode) {
     case LinkMode::C1:
       return "C1";
@@ -24,7 +24,7 @@ const char *toString(LinkMode link_mode) {
   }
 }
 
-const char *toString(BlockType type) {
+const char *to_string(BlockType type) {
   switch (type) {
     case BlockType::A:
       return "A";
@@ -248,8 +248,8 @@ std::span<uint8_t> Packet::rest() {
 void Packet::set_rssi(int8_t rssi) { this->rssi_ = rssi; }
 
 std::optional<Frame> Packet::convert_to_frame() {
-  ESP_LOGD(TAG, "Try to make frame from packet %s%s of size %zu", toString(this->link_mode_),
-           toString(this->block_type_), this->data_.size());
+  ESP_LOGD(TAG, "Try to make frame from packet %s%s of size %zu", to_string(this->link_mode_),
+           to_string(this->block_type_), this->data_.size());
 
   if (!this->mode_handler_ || !this->format_)
     return {};
@@ -272,16 +272,17 @@ std::optional<Frame> Packet::convert_to_frame() {
   return Frame(std::move(this->data_), this->link_mode_, this->block_type_, this->rssi_);
 }
 
-const std::vector<uint8_t> &Packet::get_raw_data() const { return this->data_; }
+const std::vector<uint8_t> &Packet::raw_data() const { return this->data_; }
 
 std::vector<uint8_t> &Frame::data() { return this->data_; }
-LinkMode Frame::link_mode() { return this->link_mode_; }
-BlockType Frame::block_type() { return this->block_type_; }
-int8_t Frame::rssi() { return this->rssi_; }
+const std::vector<uint8_t> &Frame::data() const { return this->data_; }
+LinkMode Frame::link_mode() const { return this->link_mode_; }
+BlockType Frame::block_type() const { return this->block_type_; }
+int8_t Frame::rssi() const { return this->rssi_; }
 
 std::span<const uint8_t> Frame::as_raw() const { return this->data_; }
-std::string Frame::as_hex() { return format_hex(this->data_); }
-std::string Frame::as_rtlwmbus() {
+std::string Frame::as_hex() const { return format_hex(this->data_); }
+std::string Frame::as_rtlwmbus() const {
   const size_t time_repr_size = sizeof("YYYY-MM-DD HH:MM:SS.00Z");
   char time_buffer[time_repr_size];
   auto t = std::time(NULL);
@@ -290,7 +291,7 @@ std::string Frame::as_rtlwmbus() {
   auto output = std::string{};
   output.reserve(2 + 5 + 24 + 1 + 4 + 5 + 2 * this->data_.size() + 1);
 
-  output += toString(this->link_mode_);   // size 2
+  output += to_string(this->link_mode_);  // size 2
   output += ";1;1;";                      // size 5
   output += time_buffer;                  // size 24
   output += ';';                          // size 1
@@ -302,7 +303,7 @@ std::string Frame::as_rtlwmbus() {
   return output;
 }
 
-std::string Frame::meter_id() {
+std::string Frame::meter_id() const {
   wmbus::Telegram telegram;
   if (!telegram.parse_envelope(this->data_))
     return "";
@@ -310,7 +311,7 @@ std::string Frame::meter_id() {
 }
 
 void Frame::mark_as_handled() { this->frame_handlers_count_++; }
-uint8_t Frame::frame_handlers_count() { return this->frame_handlers_count_; }
+uint8_t Frame::frame_handlers_count() const { return this->frame_handlers_count_; }
 
 }  // namespace wmbus_radio
 }  // namespace esphome

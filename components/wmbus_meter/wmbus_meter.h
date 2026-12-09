@@ -23,11 +23,18 @@ class Meter : public Component {
     this->on_telegram_callback_manager_.add(std::forward<F>(callback));
   }
 
-  std::string get_id() const;
+  std::string id() const;
+  [[deprecated("Use id()")]] std::string get_id() const { return this->id(); }
 
-  std::string as_json();
-  optional<std::string> get_string_field(const std::string &field_name);
-  optional<float> get_numeric_field(const std::string &field_name);
+  std::string as_json() const;
+  optional<std::string> string_field(const std::string &field_name) const;
+  [[deprecated("Use string_field()")]] optional<std::string> get_string_field(const std::string &field_name) const {
+    return this->string_field(field_name);
+  }
+  optional<float> numeric_field(const std::string &field_name) const;
+  [[deprecated("Use numeric_field()")]] optional<float> get_numeric_field(const std::string &field_name) const {
+    return this->numeric_field(field_name);
+  }
 
  protected:
   wmbus::MeterState state_;

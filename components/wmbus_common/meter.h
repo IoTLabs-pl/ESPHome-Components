@@ -222,7 +222,8 @@ struct MeterState {
   Result handle_telegram(std::span<const uint8_t> frame, int rssi = 0, time_t at = 0);
 
   // {"media": "water", "total_m3": 12.5, "status": "OK"}; dates as upstream writes them.
-  std::string to_json() const;
+  std::string as_json() const;
+  [[deprecated("Use as_json()")]] std::string to_json() const { return this->as_json(); }
 
   // Monostate when absent or unfilled; a STATUS field comes out assembled from the others.
   Value value(const std::string &name) const;
