@@ -235,6 +235,7 @@ wmbus_radio:
   tcxo_voltage: 1.8V
   use_dcdc: true
   frequency: 868.95MHz
+  bandwidth: 234.3kHz
   bitrate: 100kbps
   deviation: 50kHz
 ```
@@ -262,8 +263,9 @@ wmbus_radio:
 
 CC1101 needs one of its GDO pins wired: set either `gdo0_pin` or `gdo2_pin`.
 The radio parameters are optional and default to the profile used by each
-transceiver. All radio types accept `frequency`, `bitrate` and `deviation`.
-CC1101 and SX1276 additionally accept `bandwidth`.
+transceiver. All radio types accept `frequency`, `bandwidth`, `bitrate` and
+`deviation`. Values that cannot be represented exactly by the chip are rounded
+to the nearest supported setting.
 
 The `on_frame` trigger can be used to send received wM-Bus packets to a remote server using `socket_transmitter` component. It can also be used to process packets in any other way, such as sending them to MQTT broker or HTTP server.
 

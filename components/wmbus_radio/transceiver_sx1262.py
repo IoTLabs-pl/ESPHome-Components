@@ -11,6 +11,7 @@ CONF_TCXO_VOLTAGE = "tcxo_voltage"
 CONF_RF_SWITCH = "rf_switch"
 CONF_USE_DCDC = "use_dcdc"
 CONF_RX_BOOST = "rx_boost"
+CONF_BANDWIDTH = "bandwidth"
 CONF_BITRATE = "bitrate"
 CONF_DEVIATION = "deviation"
 
@@ -48,6 +49,9 @@ def config_schema(radio_type, radio_schema):
                 cv.Optional(CONF_FREQUENCY, default="868.95MHz"): cv.All(
                     cv.frequency, cv.Range(min=150e6, max=960e6)
                 ),
+                cv.Optional(CONF_BANDWIDTH, default="234.3kHz"): cv.All(
+                    cv.frequency, cv.Range(min=4_800, max=467_000)
+                ),
                 cv.Optional(CONF_BITRATE, default="100kbps"): cv.All(
                     cv.bps, cv.Range(min=600, max=300_000)
                 ),
@@ -70,6 +74,7 @@ async def to_code(config):
     cg.add(var.set_use_dcdc(config[CONF_USE_DCDC]))
     cg.add(var.set_rx_boost(config[CONF_RX_BOOST]))
     cg.add(var.set_frequency(config[CONF_FREQUENCY]))
+    cg.add(var.set_bandwidth(config[CONF_BANDWIDTH]))
     cg.add(var.set_bitrate(config[CONF_BITRATE]))
     cg.add(var.set_deviation(config[CONF_DEVIATION]))
 

@@ -13,6 +13,26 @@ namespace wmbus_radio {
 ESPHOME_LOG_TAG(TAG, "SX1262");
 static constexpr uint32_t F_XTAL = 32000000;
 
+struct BandwidthEncoding {
+  uint32_t hz;
+  uint8_t code;
+};
+
+static constexpr std::array<BandwidthEncoding, 21> RX_BANDWIDTHS{{
+    {4800, 0x1F},   {5800, 0x17},   {7300, 0x0F},   {9700, 0x1E},   {11700, 0x16},  {14600, 0x0E},  {19500, 0x1D},
+    {23400, 0x15},  {29300, 0x0D},  {39000, 0x1C},  {46900, 0x14},  {58600, 0x0C},  {78200, 0x1B},  {93800, 0x13},
+    {117300, 0x0B}, {156200, 0x1A}, {187200, 0x12}, {234300, 0x0A}, {312000, 0x19}, {373600, 0x11}, {467000, 0x09},
+}};
+
+static uint8_t nearest_bandwidth(uint32_t target) {
+  auto distance = [target](BandwidthEncoding entry) {
+    return entry.hz > target ? entry.hz - target : target - entry.hz;
+  };
+  return std::min_element(RX_BANDWIDTHS.begin(), RX_BANDWIDTHS.end(),
+                          [&](BandwidthEncoding a, BandwidthEncoding b) { return distance(a) < distance(b); })
+      ->code;
+}
+
 enum class SX1262::Register : uint16_t {
   VERSION_STRING = 0x0320,
   RX_TX_PAYLOAD_LEN = 0x06BB,
@@ -118,11 +138,12 @@ bool SX1262::configure_chip() {
   const uint32_t frf = (uint64_t{this->frequency_} << 25) / F_XTAL;
   this->command(Opcode::SET_RF_FREQUENCY, {byte(frf, 3), byte(frf, 2), byte(frf, 1), byte(frf, 0)});
 
-  ESP_LOGVV(TAG, "set bitrate, gaussian BT 0.5 shaping, 234.3 kHz bandwidth and frequency deviation");
+  ESP_LOGVV(TAG, "set bitrate, gaussian BT 0.5 shaping, bandwidth and frequency deviation");
   const uint32_t br = 32 * F_XTAL / this->bitrate_;
+  const uint8_t rx_bw = nearest_bandwidth(this->bandwidth_);
   const uint32_t fdev = ((uint64_t{this->deviation_} << 25) + F_XTAL / 2) / F_XTAL;
   this->command(Opcode::SET_MODULATION_PARAMS,
-                {byte(br, 2), byte(br, 1), byte(br, 0), 0x09, 0x0A, byte(fdev, 2), byte(fdev, 1), byte(fdev, 0)});
+                {byte(br, 2), byte(br, 1), byte(br, 0), 0x09, rx_bw, byte(fdev, 2), byte(fdev, 1), byte(fdev, 0)});
 
   ESP_LOGVV(TAG, "set 16-bit preamble and sync word, fixed 255-byte length, no CRC, no whitening");
   this->command(Opcode::SET_PACKET_PARAMS, {0x00, 0x10, 0x04, 0x10, 0x00, 0x00, 0xFF, 0x01, 0x00});
