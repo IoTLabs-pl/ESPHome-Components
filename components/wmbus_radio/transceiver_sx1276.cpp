@@ -192,18 +192,11 @@ int8_t SX1276::get_rssi() {
 const char *SX1276::get_name() { return TAG; }
 
 uint8_t SX1276::read_register(Register address) {
-  this->enable();
-  this->write_byte(static_cast<uint8_t>(address));
-  const uint8_t value = this->read_byte();
-  this->disable();
-  return value;
+  return this->SPIDevice::read_register(static_cast<uint8_t>(address));
 }
 
 void SX1276::write_register(Register address, std::initializer_list<uint8_t> data) {
-  this->enable();
-  this->write_byte(static_cast<uint8_t>(address) | 0x80);
-  this->write_array(data.begin(), data.size());
-  this->disable();
+  this->write_registers(static_cast<uint8_t>(address) | 0x80, data.begin(), data.size());
 }
 
 }  // namespace wmbus_radio

@@ -12,9 +12,7 @@ namespace wmbus_radio {
 
 constexpr uint8_t byte(uint32_t val, uint8_t n) { return static_cast<uint8_t>(val >> (n * 8)); }
 
-class Transceiver : public Component,
-                    public spi::SPIDevice<spi::BIT_ORDER_MSB_FIRST, spi::CLOCK_POLARITY_LOW, spi::CLOCK_PHASE_LEADING,
-                                          spi::DATA_RATE_8MHZ> {
+class Transceiver : public Component {
  public:
   static constexpr TickType_t SINGLE_BYTE_TIMEOUT = pdMS_TO_TICKS(2);
 
@@ -40,6 +38,11 @@ class Transceiver : public Component,
 
   static void IRAM_ATTR notify_interrupt(InterruptContext *context);
 };
+
+template<spi::SPIDataRate DATA_RATE>
+class SPITransceiver
+    : public Transceiver,
+      public spi::SPIDevice<spi::BIT_ORDER_MSB_FIRST, spi::CLOCK_POLARITY_LOW, spi::CLOCK_PHASE_LEADING, DATA_RATE> {};
 
 }  // namespace wmbus_radio
 }  // namespace esphome
