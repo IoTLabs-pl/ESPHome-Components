@@ -15,7 +15,7 @@ ArrayIndexExtractor = panasonic_aquarea_ns.class_("ArrayIndexExtractor")
 MapIndexExtractor = panasonic_aquarea_ns.class_("MapIndexExtractor")
 LambdaExtractor = panasonic_aquarea_ns.class_("LambdaExtractor")
 
-FRAME_PARAMETER = (cg.std_span.template(cg.uint8.operator("const")), cg.MockObj("data"))
+FRAME_PARAMETER = (cg.byte_span, cg.MockObj("data"))
 
 
 class ExtractorConfig(ABC):

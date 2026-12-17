@@ -34,7 +34,7 @@ CONFIG_SCHEMA = cv.All(
     )
     .extend(cv.polling_component_schema("3s"))
     .extend(uart.UART_DEVICE_SCHEMA),
-    cv.require_esphome_version(2026, 11, 0),
+    cv.require_esphome_version(2026, 12, 0),
 )
 
 
