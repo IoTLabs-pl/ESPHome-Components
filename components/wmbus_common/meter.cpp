@@ -451,17 +451,15 @@ MeterState::MeterState(const DriverSpec *driver, uint32_t meter_id, std::optiona
     bind_driver(*driver);
 }
 
-// Deepest layer first: behind a radio converter the meter is in the TPL header, the
-// converter in the DLL, and some drivers' mvt lines match only one of the two.
+// A DLL match beats a TPL match: behind a radio converter the meter is in the TPL header.
 static std::vector<DetectSpec> identities_of(const Telegram &t) {
   // Bit 15 of M is reserved, but apator08 sets it (0x8614 for APT).
   constexpr uint16_t MFCT_MASK = 0x7fff;
 
   const auto identity = [](const Address &a) { return DetectSpec{(uint16_t) (a.mfct & MFCT_MASK), a.version, a.type}; };
-  std::vector<DetectSpec> who;
+  std::vector<DetectSpec> who{identity(t.dll.address)};
   if (t.tpl && t.tpl->address)
     who.push_back(identity(*t.tpl->address));
-  who.push_back(identity(t.dll.address));
   return who;
 }
 
@@ -561,14 +559,25 @@ string MeterState::as_json() const {
   return builder.serialize();
 }
 
+static std::optional<int> wildcards_to_match(const DetectSpec &d, uint16_t mfct, uint8_t version, uint8_t type) {
+  if (d.mfct != mfct || (d.version != version && d.version != DETECT_ANY) || (d.type != type && d.type != DETECT_ANY))
+    return {};
+  return (d.version != version) + (d.type != type);
+}
+
 const DriverSpec *detect_driver(uint16_t mfct, uint8_t version, uint8_t type) {
-  const auto detects = [&](const DetectSpec &d) {
-    return d.mfct == mfct && (d.version == DETECT_ANY || d.version == version) &&
-           (d.type == DETECT_ANY || d.type == type);
-  };
-  const auto spec = std::ranges::find_if(registered_drivers,
-                                         [&](const DriverSpec *s) { return std::ranges::any_of(s->detect, detects); });
-  return spec == registered_drivers.end() ? nullptr : *spec;
+  const DriverSpec *best = nullptr;
+  int best_wildcards = 3;
+  for (const DriverSpec *s : registered_drivers) {
+    for (const DetectSpec &d : s->detect) {
+      const std::optional<int> wildcards = wildcards_to_match(d, mfct, version, type);
+      if (wildcards && *wildcards < best_wildcards) {
+        best = s;
+        best_wildcards = *wildcards;
+      }
+    }
+  }
+  return best;
 }
 
 double MeterState::field_value(uint16_t slot) const { return value_of<double>(values[slot]).value_or(NOT_A_NUMBER); }
