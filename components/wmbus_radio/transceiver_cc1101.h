@@ -55,7 +55,6 @@ class CC1101 final : public Transceiver {
 
   void strobe(Strobe command);
   uint8_t read_register(Register address);
-  uint8_t read_stable_register(Register address);
   void write_register(Register address, std::initializer_list<uint8_t> data);
 
   uint8_t available_bytes();
