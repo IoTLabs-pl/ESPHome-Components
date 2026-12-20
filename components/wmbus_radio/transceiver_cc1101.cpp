@@ -211,7 +211,18 @@ void CC1101::write_register(Register address, std::initializer_list<uint8_t> dat
 
 uint8_t CC1101::available_bytes() {
   constexpr uint8_t rxfifo_overflow = 0x80;
-  const uint8_t rx_bytes = this->read_stable_register(Register::RXBYTES);
+  // RXBYTES changes every ~80 us while receiving. Waiting for two identical reads in a row (as
+  // read_stable_register() does) never converges when one SPI transaction takes longer than that
+  // (e.g. ESP32-H2/C6), so the FIFO overflows. Bound the retries and use the smaller value: bytes
+  // are only ever added, so an older (smaller) count is safe.
+  uint8_t prev = this->read_register(Register::RXBYTES);
+  uint8_t rx_bytes = this->read_register(Register::RXBYTES);
+  for (int i = 0; i < 3 && rx_bytes != prev; i++) {
+    prev = rx_bytes;
+    rx_bytes = this->read_register(Register::RXBYTES);
+  }
+  if (rx_bytes != prev && !((rx_bytes | prev) & rxfifo_overflow))
+    rx_bytes = std::min(rx_bytes, prev);
   if (rx_bytes & rxfifo_overflow) {
     ESP_LOGW(TAG, "RX FIFO overflow");
     return 0;
