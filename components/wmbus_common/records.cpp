@@ -164,6 +164,15 @@ static BcdValue bcd_value(std::span<const uint8_t> data) {
   return out;
 }
 
+static bool has_non_decimal_digit(std::span<const uint8_t> data) {
+  for (size_t i = 0; i < data.size(); ++i) {
+    const bool may_be_sign = i + 1 == data.size();
+    if ((data[i] & 0x0f) > 9 || ((data[i] >> 4) > 9 && !(may_be_sign && (data[i] >> 4) == 0xF)))
+      return true;
+  }
+  return false;
+}
+
 static uint64_t little_endian(std::span<const uint8_t> data) {
   uint64_t raw = 0;
   for (size_t i = 0; i < data.size(); ++i)
@@ -193,6 +202,9 @@ std::optional<double> Record::extract_double(bool auto_scale, bool force_unsigne
   } else if (dif_is_bcd(t)) {
     if (all_ff(data))
       return {};
+    // Unavailable, replacing any previously valid value.
+    if (has_non_decimal_digit(data))
+      return NAN;
     if (data.size() != (size_t) dif_len_bytes(t))
       return {};
     const BcdValue bcd = bcd_value(data);

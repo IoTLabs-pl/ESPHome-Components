@@ -251,7 +251,7 @@ struct MeterState {
   bool decode_diehl_prios(Telegram &t);
 };
 
-// An ambiguous mvt goes to the first match.
+// An exact mvt beats a wildcard one; a tie goes to the first driver alphabetically.
 const DriverSpec *detect_driver(uint16_t mfct, uint8_t version, uint8_t type);
 
 // Formula values are all doubles: an integer operator rounds, applies itself and converts back.
