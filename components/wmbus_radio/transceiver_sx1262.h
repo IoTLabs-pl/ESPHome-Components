@@ -5,7 +5,7 @@
 namespace esphome {
 namespace wmbus_radio {
 
-class SX1262 final : public Transceiver {
+class SX1262 final : public SPITransceiver<spi::DATA_RATE_8MHZ> {
  public:
   enum class TcxoVoltage : uint8_t {
     V1_6 = 0x00,

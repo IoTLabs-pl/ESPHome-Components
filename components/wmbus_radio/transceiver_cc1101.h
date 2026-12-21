@@ -5,7 +5,7 @@
 namespace esphome {
 namespace wmbus_radio {
 
-class CC1101 final : public Transceiver {
+class CC1101 final : public SPITransceiver<spi::DATA_RATE_4MHZ> {
  public:
   enum class Register : uint8_t {
     IOCFG2 = 0x00,

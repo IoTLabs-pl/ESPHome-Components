@@ -33,7 +33,7 @@ CONFIG_SCHEMA = cv.All(
         key=CONF_RADIO_TYPE,
         upper=True,
     ),
-    cv.require_esphome_version(2026, 11, 0),
+    cv.require_esphome_version(2026, 12, 0),
 )
 
 FINAL_VALIDATE_SCHEMA = spi.final_validate_device_schema(

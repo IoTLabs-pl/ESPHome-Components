@@ -5,7 +5,7 @@
 namespace esphome {
 namespace wmbus_radio {
 
-class SX1276 final : public Transceiver {
+class SX1276 final : public SPITransceiver<spi::DATA_RATE_8MHZ> {
  public:
   void setup() override;
   void dump_config() override;

@@ -183,20 +183,11 @@ void CC1101::strobe(Strobe command) {
 }
 
 uint8_t CC1101::read_register(Register address) {
-  this->enable();
-  this->write_byte(static_cast<uint8_t>(address) | READ | BURST);
-  const uint8_t value = this->read_byte();
-  this->disable();
-  return value;
+  return this->SPIDevice::read_register(static_cast<uint8_t>(address) | READ | BURST);
 }
 
-// Bursts go byte by byte: without gaps between bytes the CC1101 SPI tops out at 6.5 MHz.
 void CC1101::write_register(Register address, std::initializer_list<uint8_t> data) {
-  this->enable();
-  this->write_byte(static_cast<uint8_t>(address) | BURST);
-  for (const uint8_t value : data)
-    this->write_byte(value);
-  this->disable();
+  this->write_registers(static_cast<uint8_t>(address) | BURST, data.begin(), data.size());
 }
 
 uint8_t CC1101::available_bytes() {
@@ -218,11 +209,7 @@ size_t CC1101::read_fifo(std::span<uint8_t> target) {
   if (target.empty())
     return 0;
 
-  this->enable();
-  this->write_byte(static_cast<uint8_t>(Register::FIFO) | READ | BURST);
-  for (uint8_t &value : target)
-    value = this->read_byte();
-  this->disable();
+  this->read_registers(static_cast<uint8_t>(Register::FIFO) | READ | BURST, target.data(), target.size());
   return target.size();
 }
 
