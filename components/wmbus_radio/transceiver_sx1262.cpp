@@ -84,6 +84,7 @@ bool SX1262::configure_chip() {
   ESP_LOGV(TAG, "Setting up SX1262");
   this->reset_pin_->digital_write(0);
   delayMicroseconds(100);
+  this->reset_pin_->digital_write(1);
   this->reset_pin_->pin_mode(gpio::FLAG_INPUT);
   delay(5);
   if (!this->wait_for_busy()) {
