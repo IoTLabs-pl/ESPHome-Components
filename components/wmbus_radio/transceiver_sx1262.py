@@ -35,7 +35,7 @@ def config_schema(radio_type, radio_schema):
         transceiver_schema(
             radio_type,
             {
-                cv.Required(CONF_RESET_PIN): pins.internal_gpio_output_pin_schema,
+                cv.Required(CONF_RESET_PIN): pins.gpio_output_pin_schema,
                 cv.Required(CONF_DIO1_PIN): pins.internal_gpio_input_pin_schema,
                 cv.Required(CONF_BUSY_PIN): pins.internal_gpio_input_pin_schema,
                 cv.Optional(CONF_TCXO_VOLTAGE, default="0V"): cv.All(

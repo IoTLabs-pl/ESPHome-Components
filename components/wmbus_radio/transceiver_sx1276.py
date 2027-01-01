@@ -24,7 +24,7 @@ def config_schema(radio_type, radio_schema):
             transceiver_schema(
                 radio_type,
                 {
-                    cv.Required(CONF_RESET_PIN): pins.internal_gpio_output_pin_schema,
+                    cv.Required(CONF_RESET_PIN): pins.gpio_output_pin_schema,
                     cv.Required(CONF_DIO1_PIN): pins.internal_gpio_input_pin_schema,
                     cv.Optional(CONF_LNA_BOOST, default=False): cv.boolean,
                     cv.Optional(CONF_FREQUENCY, default="868.95MHz"): cv.All(

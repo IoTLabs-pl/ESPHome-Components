@@ -67,6 +67,7 @@ void SX1276::setup() {
   ESP_LOGVV(TAG, "reset");
   this->reset_pin_->digital_write(0);
   delayMicroseconds(100);
+  this->reset_pin_->digital_write(1);
   this->reset_pin_->pin_mode(gpio::FLAG_INPUT);
   delay(5);
 
